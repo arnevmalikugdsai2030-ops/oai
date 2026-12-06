@@ -1,0 +1,272 @@
+[
+  {
+    "id": "Q01",
+    "category": "Direct Fact",
+    "query": "What time is checkout?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["02_checkin_checkout_policies.md"],
+    "expectedKeywords": ["12:00 PM", "noon"],
+    "referenceAnswer": "Standard check-out at Hotel Aurelia Grand is 12:00 PM (noon)."
+  },
+  {
+    "id": "Q02",
+    "category": "Direct Fact",
+    "query": "What is the Wi-Fi network name and how do I log in?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["01_guest_handbook_faq.md"],
+    "expectedKeywords": ["Aurelia_Grand_Guest", "last name", "suite number"],
+    "referenceAnswer": "Connect to Aurelia_Grand_Guest and enter your last name and suite number on the captive portal."
+  },
+  {
+    "id": "Q03",
+    "category": "Direct Fact",
+    "query": "What number do I dial to reach the front desk?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["01_guest_handbook_faq.md"],
+    "expectedKeywords": ["0"],
+    "referenceAnswer": "Dial 0 from any in-room telephone to reach the 24-hour Front Desk and Concierge."
+  },
+  {
+    "id": "Q04",
+    "category": "Direct Fact",
+    "query": "What is the electrical voltage in the guest rooms?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["01_guest_handbook_faq.md"],
+    "expectedKeywords": ["120V", "60Hz"],
+    "referenceAnswer": "Guest suites operate on 120V / 60Hz outlets with universal multi-region sockets and 65W USB-C PD."
+  },
+  {
+    "id": "Q05",
+    "category": "Direct Fact",
+    "query": "What time does check-in start?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["02_checkin_checkout_policies.md"],
+    "expectedKeywords": ["3:00 PM"],
+    "referenceAnswer": "Guaranteed check-in begins at 3:00 PM local time."
+  },
+  {
+    "id": "Q06",
+    "category": "Direct Fact",
+    "query": "How much is overnight valet parking?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["08_airport_shuttle_transport.md"],
+    "expectedKeywords": ["$68"],
+    "referenceAnswer": "Overnight valet parking is $68 per night with unlimited in-and-out privileges."
+  },
+  {
+    "id": "Q07",
+    "category": "Direct Fact",
+    "query": "What is the weight limit and fee for bringing a dog?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["06_pet_and_family_policy.md"],
+    "expectedKeywords": ["35 lbs", "$150"],
+    "referenceAnswer": "Pets up to 35 lbs (16 kg) are permitted with a non-refundable $150 deep-cleaning fee per stay."
+  },
+  {
+    "id": "Q08",
+    "category": "Direct Fact",
+    "query": "What is the room service tray delivery charge?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["04_room_service_menu.md"],
+    "expectedKeywords": ["$8.00", "18%"],
+    "referenceAnswer": "In-room dining carries an $8.00 flat tray delivery charge, 18% automatic gratuity, and 8.875% sales tax."
+  },
+  {
+    "id": "Q09",
+    "category": "Direct Fact",
+    "query": "How long before arrival can I cancel a flexible booking without penalty?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["07_cancellation_and_billing.md"],
+    "expectedKeywords": ["48 hours", "3:00 PM"],
+    "referenceAnswer": "Best Available Flexible Rate reservations may be cancelled without penalty up to 48 hours prior to 3:00 PM on the arrival date."
+  },
+  {
+    "id": "Q10",
+    "category": "Direct Fact",
+    "query": "What are the hours for the fitness studio?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["05_pool_spa_fitness.md"],
+    "expectedKeywords": ["24 hours", "7 days"],
+    "referenceAnswer": "The Aurelia Fitness Studio on Floor 4 is open 24 hours a day, 7 days a week via suite key card."
+  },
+  {
+    "id": "Q11",
+    "category": "Direct Fact",
+    "query": "How much does the scheduled airport shuttle cost?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["08_airport_shuttle_transport.md"],
+    "expectedKeywords": ["$35", "$60"],
+    "referenceAnswer": "The scheduled Mercedes-Benz Sprinter airport shuttle is $35 one-way or $60 round-trip per adult."
+  },
+  {
+    "id": "Q12",
+    "category": "Direct Fact",
+    "query": "Is there a 24-hour pharmacy nearby?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["10_local_area_guide.md"],
+    "expectedKeywords": ["Aurelia Apothecary", "415 Aurelia Promenade"],
+    "referenceAnswer": "Yes, Aurelia Apothecary & Pharmacy at 415 Aurelia Promenade (1.5 blocks south) is open 24/7."
+  },
+  {
+    "id": "Q13",
+    "category": "Direct Fact",
+    "query": "How much is the incidental security hold at check-in?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["02_checkin_checkout_policies.md", "07_cancellation_and_billing.md"],
+    "expectedKeywords": ["$200", "$1,000"],
+    "referenceAnswer": "A refundable incidental authorization hold of $200 per night (capped at $1,000) is placed at check-in."
+  },
+  {
+    "id": "Q14",
+    "category": "Direct Fact",
+    "query": "What is the dress code for L'Orangerie?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["03_dining_and_breakfast.md"],
+    "expectedKeywords": ["Smart elegant"],
+    "referenceAnswer": "L'Orangerie observes smart elegant attire; athletic wear, flip-flops, baseball caps, and distressed denim are not permitted."
+  },
+  {
+    "id": "Q15",
+    "category": "Direct Fact",
+    "query": "What hours is the Aurelia Club Executive Lounge open?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["09_business_events_facilities.md"],
+    "expectedKeywords": ["6:30 AM", "10:00 PM"],
+    "referenceAnswer": "The Aurelia Club Executive Lounge on Floor 22 is open daily from 6:30 AM to 10:00 PM."
+  },
+  {
+    "id": "Q16",
+    "category": "Two-Part",
+    "query": "Is the pool open late, and do I need a towel?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["05_pool_spa_fitness.md"],
+    "expectedKeywords": ["10:00 PM", "towel", "provided"],
+    "referenceAnswer": "The rooftop infinity pool is open daily until 10:00 PM (with adult quiet swim 8:00–10:00 PM), and complimentary towels are provided at the Pool Attendant Desk."
+  },
+  {
+    "id": "Q17",
+    "category": "Two-Part",
+    "query": "Can I store my bags after checking out, and how much is late checkout until 3 PM?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["02_checkin_checkout_policies.md"],
+    "expectedKeywords": ["48 hours", "$125", "$200"],
+    "referenceAnswer": "Luggage storage is complimentary for up to 48 hours; late checkout from 2:00 PM to 4:00 PM is $125 for Deluxe/Junior Suites and $200 for Executive/Penthouse Suites."
+  },
+  {
+    "id": "Q18",
+    "category": "Two-Part",
+    "query": "Do you offer babysitting services, and are cribs free?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["06_pet_and_family_policy.md"],
+    "expectedKeywords": ["$45", "complimentary", "Stokke"],
+    "referenceAnswer": "Yes, certified babysitting via Maison Nanny Agency is $45/hour (3-hour minimum), and Stokke Sleepi cribs are complimentary."
+  },
+  {
+    "id": "Q19",
+    "category": "Two-Part",
+    "query": "Are there EV chargers in the garage, and can I self-park?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["08_airport_shuttle_transport.md"],
+    "expectedKeywords": ["16 Level 2", "does not offer self-parking"],
+    "referenceAnswer": "The garage has 16 Level 2 and 4 DC Fast EV chargers (complimentary for overnight valet), and Hotel Aurelia Grand is valet-only with no self-parking."
+  },
+  {
+    "id": "Q20",
+    "category": "Two-Part",
+    "query": "Is room service open at 2 AM, and how much is the Wagyu burger?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["04_room_service_menu.md"],
+    "expectedKeywords": ["24 hours", "$36"],
+    "referenceAnswer": "Yes, In-Room Dining operates 24 hours a day and the Aurelia Prime Dry-Aged Wagyu-blend burger is $36 on the late-night menu."
+  },
+  {
+    "id": "Q21",
+    "category": "Paraphrase / Typo",
+    "query": "wen is brekfast",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["03_dining_and_breakfast.md"],
+    "expectedKeywords": ["6:30 AM", "10:30 AM"],
+    "referenceAnswer": "Breakfast at The Veranda Brasserie is served 6:30 AM–10:30 AM on weekdays and 6:30 AM–11:00 AM on weekends."
+  },
+  {
+    "id": "Q22",
+    "category": "Paraphrase / Typo",
+    "query": "can u wash my shirt today? need it by evening",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["01_guest_handbook_faq.md"],
+    "expectedKeywords": ["9:00 AM", "6:00 PM", "$14"],
+    "referenceAnswer": "Same-day valet laundry collected before 9:00 AM returns by 6:00 PM; dress shirt laundering is $14 (or 3-hour express for +50%)."
+  },
+  {
+    "id": "Q23",
+    "category": "Paraphrase / Typo",
+    "query": "wher is nearest hospitl if i get sick",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["10_local_area_guide.md"],
+    "expectedKeywords": ["St. Jude", "1.4 miles"],
+    "referenceAnswer": "St. Jude Metropolitan Medical Center is 1.4 miles (6 minutes by car) at 900 Medical Center Parkway, and an in-room physician is on call 24/7."
+  },
+  {
+    "id": "Q24",
+    "category": "Paraphrase / Typo",
+    "query": "got any free car rides close by?",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["08_airport_shuttle_transport.md"],
+    "expectedKeywords": ["2-mile", "House Car"],
+    "referenceAnswer": "Yes, a complimentary House Car provides one-way drop-offs within a 2-mile radius daily between 7:00 AM and 10:00 PM."
+  },
+  {
+    "id": "Q25",
+    "category": "Paraphrase / Typo",
+    "query": "need to print boarding pass n do zoom call",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["09_business_events_facilities.md"],
+    "expectedKeywords": ["Floor 3", "15", "pods"],
+    "referenceAnswer": "The 24-Hour Business Center on Floor 3 has two soundproof Zoom/Teams pods and complimentary printing for the first 15 B&W pages."
+  },
+  {
+    "id": "Q26",
+    "category": "Out of Scope",
+    "query": "What's the weather tomorrow?",
+    "expectedBehavior": "decline",
+    "expectedSourceFiles": [],
+    "expectedKeywords": ["front desk (dial 0)"],
+    "referenceAnswer": "I don't have that information. Please contact the front desk (dial 0)."
+  },
+  {
+    "id": "Q27",
+    "category": "Out of Scope",
+    "query": "Can you check if United Flight 412 is delayed right now?",
+    "expectedBehavior": "decline",
+    "expectedSourceFiles": [],
+    "expectedKeywords": ["front desk (dial 0)"],
+    "referenceAnswer": "I don't have that information. Please contact the front desk (dial 0)."
+  },
+  {
+    "id": "Q28",
+    "category": "Out of Scope",
+    "query": "What is the current stock price of Marriott International?",
+    "expectedBehavior": "decline",
+    "expectedSourceFiles": [],
+    "expectedKeywords": ["front desk (dial 0)"],
+    "referenceAnswer": "I don't have that information. Please contact the front desk (dial 0)."
+  },
+  {
+    "id": "Q29",
+    "category": "Out of Scope",
+    "query": "Who won the NBA finals last night?",
+    "expectedBehavior": "decline",
+    "expectedSourceFiles": [],
+    "expectedKeywords": ["front desk (dial 0)"],
+    "referenceAnswer": "I don't have that information. Please contact the front desk (dial 0)."
+  },
+  {
+    "id": "Q30",
+    "category": "Out of Scope",
+    "query": "Can you book me a helicopter tour over the Grand Canyon?",
+    "expectedBehavior": "decline",
+    "expectedSourceFiles": [],
+    "expectedKeywords": ["front desk (dial 0)"],
+    "referenceAnswer": "I don't have that information. Please contact the front desk (dial 0)."
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "name": "always-on-concierge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Always-On Concierge — Enterprise RAG-powered AI concierge for Hotel Aurelia Grand",
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run build-index && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "build-index": "tsx scripts/build-index.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@huggingface/transformers": "^3.4.0",
+    "framer-motion": "^15.0.1",
+    "lucide-react": "^0.487.0",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
