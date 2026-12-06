@@ -14,7 +14,16 @@ const nextConfig: NextConfig = {
     "/**": ["./data/**/*"],
   },
   outputFileTracingExcludes: {
-    "/**": ["./.cache/**/*"],
+    "/**": [
+      "./.cache/**/*",
+      ...(process.env.VERCEL
+        ? [
+            "./node_modules/onnxruntime-node/bin/napi-v3/win32/**/*",
+            "./node_modules/onnxruntime-node/bin/napi-v3/darwin/**/*",
+            "./node_modules/onnxruntime-node/bin/napi-v3/linux/arm64/**/*",
+          ]
+        : []),
+    ],
   },
 };
 

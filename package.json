@@ -5,7 +5,7 @@
   "description": "The Always-On Concierge — Enterprise RAG-powered AI concierge for Hotel Aurelia Grand",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run build-index && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "build-index": "tsx scripts/build-index.ts"
