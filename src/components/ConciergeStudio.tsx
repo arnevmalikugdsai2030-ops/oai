@@ -1,18 +1,16 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   AlertTriangle,
   Clock,
   Database,
-  Layers,
   PhoneCall,
   RotateCcw,
   Send,
   ShieldAlert,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -23,11 +21,8 @@ import { FadeInUp } from "./MotionPrimitives";
 interface ConciergeStudioProps {
   geminiConfigured: boolean | null;
   topK: number;
-  setTopK: (v: number) => void;
   threshold: number;
-  setThreshold: (v: number) => void;
   promptVersion: PromptVersion;
-  setPromptVersion: (v: PromptVersion) => void;
 }
 
 interface ChatTurn {
@@ -68,16 +63,12 @@ function formatConciergeDisplayText(raw: string): string {
 export default function ConciergeStudio({
   geminiConfigured,
   topK,
-  setTopK,
   threshold,
-  setThreshold,
   promptVersion,
-  setPromptVersion,
 }: ConciergeStudioProps) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [controlsOpen, setControlsOpen] = useState(true);
   const [failedRequest, setFailedRequest] = useState<{
     query: string;
     message: string;
@@ -218,14 +209,6 @@ export default function ConciergeStudio({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setControlsOpen((v) => !v)}
-              className="glass-soft font-brand inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-slate-100 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#6366f1]/50 hover:bg-white/10"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#6366f1]" />
-              {controlsOpen ? "Hide RAG Controls" : "Show RAG Controls"}
-            </button>
             {(turns.length > 0 || failedRequest) && (
               <button
                 type="button"
@@ -273,13 +256,9 @@ export default function ConciergeStudio({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Left/Main Chat Window (Strong Glassmorphism) */}
-            <div
-              className={`glass-strong flex min-h-[600px] flex-col justify-between rounded-3xl p-6 sm:p-8 ${
-                controlsOpen ? "lg:col-span-8" : "lg:col-span-12"
-              }`}
-            >
+          <div className="relative z-10">
+            {/* Full-Width Chat Window (Strong Glassmorphism) */}
+            <div className="glass-strong flex min-h-[600px] flex-col justify-between rounded-3xl p-6 sm:p-8">
               {/* Top Telemetry Header */}
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div className="flex items-center gap-3">
@@ -594,149 +573,6 @@ export default function ConciergeStudio({
                 </div>
               </form>
             </div>
-
-            {/* Right/Collapsible Controls Panel (Strong Glassmorphism) */}
-            {controlsOpen && (
-              <aside className="glass-strong flex flex-col justify-between rounded-3xl p-6 sm:p-7 lg:col-span-4">
-                <div className="space-y-7">
-                  <div className="border-b border-white/10 pb-4">
-                    <div className="flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-[#6366f1]" />
-                      <span className="eyebrow-display text-white">
-                        RAG Runtime Controls
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                      Tune retrieval depth, similarity gating, and prompt
-                      engineering versions live.
-                    </p>
-                  </div>
-
-                  {/* Top-K Slider */}
-                  <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <label
-                        htmlFor="topk-slider"
-                        className="eyebrow-display text-slate-300"
-                      >
-                        Retrieval Top-K
-                      </label>
-                      <span className="font-brand rounded-lg bg-[#6366f1]/20 px-2.5 py-0.5 text-xs font-semibold text-indigo-200">
-                        k = {topK}
-                      </span>
-                    </div>
-                    <input
-                      id="topk-slider"
-                      type="range"
-                      min={1}
-                      max={8}
-                      step={1}
-                      value={topK}
-                      onChange={(e) => setTopK(Number(e.target.value))}
-                      className="indigo-slider w-full"
-                    />
-                    <div className="font-brand mt-1.5 flex justify-between text-[11px] text-slate-400">
-                      <span>1 chunk</span>
-                      <span>Default: 5</span>
-                      <span>8 chunks</span>
-                    </div>
-                  </div>
-
-                  {/* Relevance Gate Slider */}
-                  <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <label
-                        htmlFor="threshold-slider"
-                        className="eyebrow-display text-slate-300"
-                      >
-                        Relevance Gate
-                      </label>
-                      <span className="font-brand rounded-lg bg-[#6366f1]/20 px-2.5 py-0.5 text-xs font-semibold text-indigo-200">
-                        cos ≥ {threshold.toFixed(2)}
-                      </span>
-                    </div>
-                    <input
-                      id="threshold-slider"
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={threshold}
-                      onChange={(e) => setThreshold(Number(e.target.value))}
-                      className="indigo-slider w-full"
-                    />
-                    <div className="font-brand mt-1.5 flex justify-between text-[11px] text-slate-400">
-                      <span>0.00 (Off)</span>
-                      <span>Default: 0.28</span>
-                      <span>1.00 (Strict)</span>
-                    </div>
-                  </div>
-
-                  {/* Prompt Version Toggle with AnimatePresence */}
-                  <div>
-                    <span className="eyebrow-display block text-slate-300">
-                      Prompt Evolution
-                    </span>
-                    <div className="mt-3 grid grid-cols-3 gap-2">
-                      {(["v1", "v2", "v3"] as PromptVersion[]).map((ver) => {
-                        const active = promptVersion === ver;
-                        return (
-                          <button
-                            key={ver}
-                            type="button"
-                            onClick={() => setPromptVersion(ver)}
-                            className={`font-brand relative rounded-xl border px-3 py-2.5 text-center transition-all duration-200 ${
-                              active
-                                ? "border-[#6366f1] bg-[#6366f1] text-white shadow-sm shadow-[#6366f1]/30"
-                                : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white"
-                            }`}
-                          >
-                            <span className="block text-xs font-bold uppercase">
-                              {ver}
-                            </span>
-                            <span className="block text-[10px] opacity-85">
-                              {ver === "v1"
-                                ? "Initial"
-                                : ver === "v2"
-                                  ? "Refined"
-                                  : "Final"}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="glass-soft mt-3 overflow-hidden rounded-2xl p-3.5">
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={promptVersion}
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.22, ease: "easeOut" }}
-                        >
-                          <p className="font-brand text-xs font-semibold text-indigo-300">
-                            {PROMPT_VERSIONS[promptVersion].label}
-                          </p>
-                          <p className="mt-0.5 text-[11px] leading-relaxed text-slate-300">
-                            {PROMPT_VERSIONS[promptVersion].subtitle}
-                          </p>
-                          <pre className="mt-2.5 overflow-x-auto rounded-xl border border-white/10 bg-[#0f172a]/90 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-slate-200">
-                            {PROMPT_VERSIONS[promptVersion].systemPrompt}
-                          </pre>
-                        </motion.div>
-                      </AnimatePresence>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="font-brand mt-6 border-t border-white/10 pt-4 text-[11px] text-slate-400">
-                  Model: <span className="text-white">gemini-3.5-flash-lite</span>{" "}
-                  · Temp <span className="text-white">0.1</span> ·{" "}
-                  <span className="text-white">all-MiniLM-L6-v2</span>
-                </div>
-              </aside>
-            )}
           </div>
         </FadeInUp>
       </div>

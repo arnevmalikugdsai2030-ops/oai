@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { MotionConfig } from "framer-motion";
 import Navbar from "./Navbar";
 import HeroSection from "./HeroSection";
@@ -30,9 +30,9 @@ export default function ConciergePlatformClient({
   dimension,
   evalQueries,
 }: ConciergePlatformClientProps) {
-  const [topK, setTopK] = useState<number>(5);
-  const [threshold, setThreshold] = useState<number>(0.28);
-  const [promptVersion, setPromptVersion] = useState<PromptVersion>("v3");
+  const topK = 5;
+  const threshold = 0.28;
+  const promptVersion: PromptVersion = "v3";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -43,11 +43,8 @@ export default function ConciergePlatformClient({
           <ConciergeStudio
             geminiConfigured={geminiConfigured}
             topK={topK}
-            setTopK={setTopK}
             threshold={threshold}
-            setThreshold={setThreshold}
             promptVersion={promptVersion}
-            setPromptVersion={setPromptVersion}
           />
           <ArchitectureKBSection
             documents={documents}
