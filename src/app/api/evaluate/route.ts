@@ -102,10 +102,15 @@ export async function POST(req: NextRequest) {
       await retrieveTopK(queries[0].query, topK);
     }
 
+    const MODEL_ROTATION = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-3.1-flash-lite-preview",
+    ];
     let llmCallCounter = 0;
     const results = await runWithConcurrency<EvalQuery, EvalQueryResult>(
       queries,
-      3,
+      5,
       async (item) => {
         if (!llmEnabled) {
           const t0 = performance.now();
@@ -141,16 +146,9 @@ export async function POST(req: NextRequest) {
           };
         }
 
-        // Distribute across gemini-3.5-flash-lite (15 RPM) and gemini-3.1-flash-lite (15 RPM) = 30 RPM capacity
-        const { maxScore: preScore } = await retrieveTopK(item.query, topK);
-        let preferredModel = "gemini-3.5-flash-lite";
-        if (preScore >= threshold) {
-          const callSlot = llmCallCounter++;
-          preferredModel =
-            callSlot % 2 === 0
-              ? "gemini-3.5-flash-lite"
-              : "gemini-3.1-flash-lite";
-        }
+        // Distribute evenly across 3 Flash-Lite endpoints (45 RPM combined capacity) without double-embedding
+        const preferredModel =
+          MODEL_ROTATION[llmCallCounter++ % MODEL_ROTATION.length];
 
         try {
           const res = await runConciergeRAG({

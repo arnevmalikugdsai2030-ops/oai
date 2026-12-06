@@ -272,10 +272,12 @@ export async function runConciergeRAG(options: {
     options.preferredModel ||
     process.env.GEMINI_MODEL?.trim() ||
     "gemini-3.5-flash-lite";
-  const secondaryModel =
-    primaryModel === "gemini-3.5-flash-lite"
-      ? "gemini-3.1-flash-lite"
-      : "gemini-3.5-flash-lite";
+  const modelPool = [
+    primaryModel,
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.1-flash-lite-preview",
+  ].filter((m, idx, arr) => arr.indexOf(m) === idx);
 
   const contextBlock = sources
     .map(
@@ -310,37 +312,41 @@ export async function runConciergeRAG(options: {
   };
 
   let responseText = "";
-  try {
-    responseText = await invokeModel(primaryModel);
-  } catch (err) {
-    const status = (err as { status?: number })?.status;
-    if (status === 404 || status === 429 || status === 503) {
-      try {
-        responseText = await invokeModel(secondaryModel);
-      } catch (fallbackErr) {
-        const fbStatus = (fallbackErr as { status?: number })?.status;
-        if (fbStatus === 429) {
-          return {
-            answer: "",
-            status: "error",
-            intentType: "rag",
-            promptVersion,
-            topK,
-            threshold,
-            maxScore,
-            latencyMs: Math.round(performance.now() - totalStart),
-            retrievalMs,
-            generationMs: Math.round(performance.now() - genStart),
-            sources,
-            errorMessage:
-              "Gemini API free-tier rate limit reached (15 RPM). Please wait a few seconds and retry.",
-          };
-        }
-        throw fallbackErr;
+  let lastErr: unknown = null;
+  for (let i = 0; i < modelPool.length; i++) {
+    try {
+      responseText = await invokeModel(modelPool[i]);
+      lastErr = null;
+      break;
+    } catch (err) {
+      lastErr = err;
+      const status = (err as { status?: number })?.status;
+      if (status !== 404 && status !== 429 && status !== 503) {
+        throw err;
       }
-    } else {
-      throw err;
     }
+  }
+
+  if (lastErr) {
+    const status = (lastErr as { status?: number })?.status;
+    if (status === 429 || status === 503) {
+      return {
+        answer: "",
+        status: "error",
+        intentType: "rag",
+        promptVersion,
+        topK,
+        threshold,
+        maxScore,
+        latencyMs: Math.round(performance.now() - totalStart),
+        retrievalMs,
+        generationMs: Math.round(performance.now() - genStart),
+        sources,
+        errorMessage:
+          "Gemini API free-tier rate limit reached. Please wait a few seconds and retry.",
+      };
+    }
+    throw lastErr;
   }
 
   const generationMs = Math.round(performance.now() - genStart);
