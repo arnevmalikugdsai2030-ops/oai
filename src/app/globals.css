@@ -41,6 +41,14 @@ body {
   text-transform: uppercase;
 }
 
+/* Wide tracking overflows narrow phone cards ("GROUNDEDNESS") */
+@media (max-width: 639px) {
+  .eyebrow-display {
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+  }
+}
+
 /* Glassmorphism surfaces */
 .glass-soft {
   background: rgba(255, 255, 255, 0.05);
@@ -57,7 +65,7 @@ body {
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
 }
 
-/* Ambient Outer Glow (Indigo -> Purple -> Pink) with slow breathing motion */
+/* Ambient Outer Glow (Indigo -> Violet) with slow breathing motion */
 @keyframes ambientBreathe {
   0% {
     transform: scale(1) translate3d(0, 0, 0);
@@ -73,8 +81,7 @@ body {
   background: radial-gradient(
     ellipse at center,
     #6366f1 0%,
-    #a855f7 48%,
-    #ec4899 88%,
+    #7c3aed 55%,
     transparent 100%
   );
   filter: blur(20px);

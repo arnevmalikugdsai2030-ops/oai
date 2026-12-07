@@ -16,11 +16,12 @@ export function FadeInUp({
 }: FadeInUpProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      // amount 0 + bottom margin: tall blocks on phones never sit blank waiting for 15% to show
+      viewport={{ once: true, amount: 0, margin: "0px 0px -8% 0px" }}
       transition={{
-        duration: 0.65,
+        duration: 0.5,
         delay,
         ease: [0.16, 1, 0.3, 1],
       }}

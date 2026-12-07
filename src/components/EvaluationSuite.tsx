@@ -288,23 +288,23 @@ export default function EvaluationSuite({
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-white/10 bg-[#0f172a]/70">
-                    <th className="eyebrow-display px-5 py-4 text-slate-400">
+                    <th className="eyebrow-display px-3 py-4 sm:px-5 text-slate-400">
                       ID
                     </th>
-                    <th className="eyebrow-display px-4 py-4 text-slate-400">
+                    <th className="eyebrow-display hidden px-3 py-4 sm:px-4 text-slate-400 sm:table-cell">
                       Category
                     </th>
-                    <th className="eyebrow-display px-4 py-4 text-slate-400">
+                    <th className="eyebrow-display px-3 py-4 sm:px-4 text-slate-400">
                       Guest Query
                     </th>
-                    <th className="eyebrow-display px-4 py-4 text-slate-400">
+                    <th className="eyebrow-display hidden px-3 py-4 whitespace-nowrap text-slate-400 sm:table-cell sm:px-4">
                       Max Sim
                     </th>
-                    <th className="eyebrow-display px-4 py-4 text-slate-400">
+                    <th className="eyebrow-display px-3 py-4 sm:px-4 text-slate-400">
                       Status
                     </th>
-                    <th className="eyebrow-display px-5 py-4 text-right text-slate-400">
-                      Inspect
+                    <th className="eyebrow-display px-3 py-4 sm:px-5 text-right text-slate-400">
+                      <span className="sr-only sm:not-sr-only">Inspect</span>
                     </th>
                   </tr>
                 </thead>
@@ -328,10 +328,10 @@ export default function EvaluationSuite({
                         return (
                           <React.Fragment key={id}>
                             <tr className="transition-colors hover:bg-white/[0.04]">
-                              <td className="font-brand px-5 py-4 text-xs font-semibold text-slate-400">
+                              <td className="font-brand px-3 py-4 sm:px-5 text-xs font-semibold text-slate-400">
                                 {q.id}
                               </td>
-                              <td className="px-4 py-4">
+                              <td className="hidden px-3 py-4 sm:px-4 sm:table-cell">
                                 <span
                                   className={`font-brand inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                                     q.category === "Out of Scope"
@@ -342,23 +342,25 @@ export default function EvaluationSuite({
                                   {q.category}
                                 </span>
                               </td>
-                              <td className="px-4 py-4 text-sm text-slate-100">
+                              <td className="px-3 py-4 sm:px-4 text-sm text-slate-100">
                                 {q.query}
                               </td>
-                              <td className="font-brand px-4 py-4 text-xs text-slate-500">
+                              <td className="font-brand hidden px-3 py-4 text-xs text-slate-500 sm:table-cell sm:px-4">
                                 —
                               </td>
-                              <td className="px-4 py-4">
+                              <td className="px-3 py-4 sm:px-4">
                                 <span className="font-brand text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
                                   Ready
                                 </span>
                               </td>
-                              <td className="px-5 py-4 text-right">
+                              <td className="px-3 py-4 sm:px-5 text-right">
                                 <button
                                   type="button"
                                   onClick={() =>
                                     setExpandedRow(isOpen ? null : id)
                                   }
+                                  aria-expanded={isOpen}
+                                  aria-label={`${isOpen ? "Hide" : "Show"} details for ${id}`}
                                   className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 transition-colors hover:text-indigo-300"
                                 >
                                   {isOpen ? (
@@ -393,10 +395,10 @@ export default function EvaluationSuite({
                               !res.overallPass ? "bg-rose-500/[0.06]" : ""
                             }`}
                           >
-                            <td className="font-brand px-5 py-4 text-xs font-semibold text-slate-400">
+                            <td className="font-brand px-3 py-4 sm:px-5 text-xs font-semibold text-slate-400">
                               {res.id}
                             </td>
-                            <td className="px-4 py-4">
+                            <td className="hidden px-3 py-4 sm:px-4 sm:table-cell">
                               <span
                                 className={`font-brand inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                                   res.category === "Out of Scope"
@@ -407,10 +409,18 @@ export default function EvaluationSuite({
                                 {res.category}
                               </span>
                             </td>
-                            <td className="max-w-md px-4 py-4 text-sm text-slate-100">
+                            <td className="max-w-md px-3 py-4 sm:px-4 text-sm text-slate-100">
                               {res.query}
+                              {/* Max-sim column is hidden on phones; show the score under the query instead */}
+                              <span
+                                className={`font-brand mt-1 block text-[11px] font-semibold sm:hidden ${
+                                  res.maxScore >= threshold ? "text-indigo-300" : "text-rose-300"
+                                }`}
+                              >
+                                sim {res.maxScore.toFixed(3)}
+                              </span>
                             </td>
-                            <td className="font-brand px-4 py-4 text-xs font-semibold">
+                            <td className="font-brand hidden px-3 py-4 text-xs font-semibold sm:table-cell sm:px-4">
                               <span
                                 className={
                                   res.maxScore >= threshold
@@ -421,7 +431,7 @@ export default function EvaluationSuite({
                                 {res.maxScore.toFixed(3)}
                               </span>
                             </td>
-                            <td className="px-4 py-4">
+                            <td className="px-3 py-4 sm:px-4">
                               {res.overallPass ? (
                                 <span className="font-brand inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
                                   <CheckCircle2 className="h-4 w-4" />
@@ -434,15 +444,17 @@ export default function EvaluationSuite({
                                 </span>
                               )}
                             </td>
-                            <td className="px-5 py-4 text-right">
+                            <td className="px-3 py-4 sm:px-5 text-right">
                               <button
                                 type="button"
                                 onClick={() =>
                                   setExpandedRow(isOpen ? null : id)
                                 }
+                                aria-expanded={isOpen}
+                                aria-label={`${isOpen ? "Hide" : "Show"} details for ${id}`}
                                 className="font-brand inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-indigo-300"
                               >
-                                <span className="text-[11px]">
+                                <span className="hidden text-[11px] sm:inline">
                                   {res.latencyMs}ms
                                 </span>
                                 {isOpen ? (

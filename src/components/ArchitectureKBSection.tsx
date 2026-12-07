@@ -93,6 +93,63 @@ const GALLERY_IMAGES = [
   },
 ];
 
+// The KB files only use **bold** and `code` inline.
+function renderInline(text: string): React.ReactNode[] {
+  return text
+    .split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+    .filter(Boolean)
+    .map((part, i) =>
+      part.startsWith("**") ? (
+        <strong key={i} className="font-semibold text-[#0f172a]">
+          {part.slice(2, -2)}
+        </strong>
+      ) : part.startsWith("`") ? (
+        <code key={i} className="rounded bg-[#e2e8f0] px-1 py-0.5 font-mono text-[0.85em]">
+          {part.slice(1, -1)}
+        </code>
+      ) : (
+        part
+      )
+    );
+}
+
+// shortcut: handles the KB's own subset (front-matter, #/##/###, "- " bullets, paragraphs).
+// Swap for react-markdown if the KB ever uses tables or links.
+function MarkdownPreview({ source }: { source: string }) {
+  const body = source.replace(/^---[\s\S]*?---\s*/, "");
+  const blocks: React.ReactNode[] = [];
+  body.split("\n").forEach((raw, i) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("# ")) return; // title is already shown above
+    if (line.startsWith("## "))
+      blocks.push(
+        <h4 key={i} className="font-editorial mt-4 text-base font-semibold text-[#0f172a] first:mt-0">
+          {line.slice(3)}
+        </h4>
+      );
+    else if (line.startsWith("### "))
+      blocks.push(
+        <h5 key={i} className="font-brand mt-3 text-xs font-semibold tracking-wide text-[#6366f1] uppercase">
+          {line.slice(4)}
+        </h5>
+      );
+    else if (line.startsWith("- "))
+      blocks.push(
+        <p key={i} className="mt-1.5 flex gap-2 text-sm leading-relaxed text-[#334155]">
+          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#6366f1]" />
+          <span>{renderInline(line.slice(2))}</span>
+        </p>
+      );
+    else
+      blocks.push(
+        <p key={i} className="mt-2 text-sm leading-relaxed text-[#334155]">
+          {renderInline(line)}
+        </p>
+      );
+  });
+  return <div>{blocks}</div>;
+}
+
 export default function ArchitectureKBSection({
   documents,
   chunkCount,
@@ -108,40 +165,12 @@ export default function ArchitectureKBSection({
     documents.find((d) => d.file === selectedFile) ?? documents[0];
 
   return (
-    <div className="relative bg-[#f1f5f9] text-[#0f172a]">
-      {/* Smooth 120px Atmospheric Bridge: Dark (#0f172a) -> Soft Slate (#f1f5f9) */}
-      <div
-        className="relative z-10 flex h-[120px] items-center justify-center px-6"
-        style={{
-          background: "linear-gradient(to bottom, #0f172a 0%, #f1f5f9 100%)",
-        }}
-      >
-        <FadeInUp className="glass-strong mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-6 rounded-2xl px-6 py-3.5 text-center shadow-lg sm:gap-10">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#6366f1]" />
-            <span className="font-brand text-xs font-semibold text-white">
-              {documents.length} Property Dossiers
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-indigo-300" />
-            <span className="font-brand text-xs font-semibold text-white">
-              {chunkCount} L2-Normalized Vectors
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span className="font-brand text-xs font-semibold text-white">
-              {avgTokens} Avg Tokens / Chunk
-            </span>
-          </div>
-        </FadeInUp>
-      </div>
-
+    <div className="bg-[#0f172a] px-2 sm:px-3">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-[#f1f5f9] text-[#0f172a] sm:rounded-[2.5rem]">
       {/* 5-Stage Pipeline Architecture (Soft Slate Off-White #f1f5f9) */}
       <section
         id="architecture"
-        className="relative scroll-mt-24 bg-[#f1f5f9] pt-16 pb-20 sm:pt-20 sm:pb-24"
+        className="relative scroll-mt-24 bg-[#f1f5f9] pt-16 pb-20 sm:pt-24 sm:pb-24"
       >
         <div className="grid-overlay-light pointer-events-none absolute inset-0 z-0" />
 
@@ -325,15 +354,19 @@ export default function ArchitectureKBSection({
                           </span>
                         </div>
 
-                        <pre className="mt-5 max-h-[320px] overflow-y-auto rounded-2xl border border-[#cbd5e1] bg-[#f1f5f9] p-5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#334155]">
-                          {activeDoc.preview}
-                          {activeDoc.preview.length >= 1400 ? "\n\n..." : ""}
-                        </pre>
+                        <div className="mt-5 max-h-[340px] overflow-y-auto rounded-2xl border border-[#cbd5e1] bg-white/70 p-5 sm:p-6">
+                          <MarkdownPreview source={activeDoc.preview} />
+                          {activeDoc.preview.length >= 1400 && (
+                            <p className="mt-3 text-xs text-[#64748b] italic">
+                              Preview shows the first part of the document.
+                            </p>
+                          )}
+                        </div>
                       </div>
 
                       <div className="font-brand mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#cbd5e1] pt-4 text-xs text-[#475569]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Filter className="h-3.5 w-3.5 text-[#6366f1]" />
+                        <span>
+                          <Filter className="mr-1.5 inline h-3.5 w-3.5 align-[-2px] text-[#6366f1]" />
                           Embeddings:{" "}
                           <strong className="text-[#0f172a]">
                             {modelName}
@@ -387,33 +420,6 @@ export default function ArchitectureKBSection({
         </div>
       </section>
 
-      {/* Smooth 120px Atmospheric Bridge: Soft Slate (#f1f5f9) -> Dark (#0f172a) */}
-      <div
-        className="relative z-10 flex h-[120px] items-center justify-center px-6"
-        style={{
-          background: "linear-gradient(to bottom, #f1f5f9 0%, #0f172a 100%)",
-        }}
-      >
-        <FadeInUp className="glass-strong mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-6 rounded-2xl px-6 py-3.5 text-center shadow-lg sm:gap-10">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span className="font-brand text-xs font-semibold text-white">
-              15 Direct Fact · 5 Two-Part
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#6366f1]" />
-            <span className="font-brand text-xs font-semibold text-white">
-              5 Paraphrase / Typo
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-rose-400" />
-            <span className="font-brand text-xs font-semibold text-white">
-              5 Out-of-Scope Gate Tests
-            </span>
-          </div>
-        </FadeInUp>
       </div>
     </div>
   );

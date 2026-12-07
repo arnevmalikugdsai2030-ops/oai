@@ -42,7 +42,7 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
     <header
       className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "glass-strong border-b border-white/10 py-3.5"
+          ? "border-b border-white/10 bg-[#0f172a]/90 py-3.5 backdrop-blur-xl"
           : "border-b border-transparent bg-transparent py-5"
       }`}
     >
