@@ -78,94 +78,6 @@ body {
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
 }
 
-/* Ambient Outer Glow (Indigo -> Violet) with slow breathing motion */
-@keyframes ambientBreathe {
-  0% {
-    transform: scale(1) translate3d(0, 0, 0);
-    opacity: 0.25;
-  }
-  100% {
-    transform: scale(1.06) translate3d(0, -6px, 0);
-    opacity: 0.35;
-  }
-}
-
-.ambient-outer-glow {
-  background: radial-gradient(
-    ellipse at center,
-    #C9A45C 0%,
-    #7c3aed 55%,
-    transparent 100%
-  );
-  filter: blur(20px);
-  opacity: 0.3;
-  animation: ambientBreathe 12s ease-in-out infinite alternate;
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ambient-outer-glow {
-    animation: none;
-  }
-}
-
-/* 1px Architectural Grid Overlays */
-.grid-overlay-dark {
-  background-image: linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.05) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.05) 1px,
-      transparent 1px
-    );
-  background-size: 48px 48px;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 16%,
-    black 84%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 16%,
-    black 84%,
-    transparent 100%
-  );
-}
-
-.grid-overlay-light {
-  background-image: linear-gradient(
-      to right,
-      rgba(14, 42, 36, 0.04) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(14, 42, 36, 0.04) 1px,
-      transparent 1px
-    );
-  background-size: 48px 48px;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 14%,
-    black 86%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 14%,
-    black 86%,
-    transparent 100%
-  );
-}
-
 /* Blinking Typing Cursor */
 @keyframes cursorBlink {
   0%,
@@ -202,7 +114,7 @@ body {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.04) 25%,
-    rgba(99, 102, 241, 0.25) 50%,
+    rgba(201, 164, 92, 0.25) 50%,
     rgba(255, 255, 255, 0.04) 75%
   );
   background-size: 200% 100%;
@@ -227,7 +139,7 @@ input[type="range"].indigo-slider::-webkit-slider-thumb {
   border-radius: 999px;
   background: #C9A45C;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.55);
+  box-shadow: 0 0 10px rgba(201, 164, 92, 0.55);
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
@@ -253,14 +165,7 @@ input[type="range"].indigo-slider::-webkit-slider-thumb:hover {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.55);
-}
-
-/* Decoration removed in the night-desk redesign: grid lines and glow blobs */
-.grid-overlay-dark,
-.grid-overlay-light,
-.ambient-outer-glow {
-  display: none;
+  background: rgba(201, 164, 92, 0.55);
 }
 
 /* Suggested questions as brass room-key tags: the page's one bold element */

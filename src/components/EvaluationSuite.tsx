@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   AlertCircle,
@@ -10,7 +9,6 @@ import {
   ChevronUp,
   Play,
   ShieldAlert,
-  Sparkles,
   XCircle,
 } from "lucide-react";
 import type {
@@ -19,7 +17,6 @@ import type {
   EvalSummary,
   PromptVersion,
 } from "@/lib/types";
-import { FadeInUp } from "./MotionPrimitives";
 
 interface EvaluationSuiteProps {
   initialQueries: EvalQuery[];
@@ -67,12 +64,12 @@ export default function EvaluationSuite({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data?.errorMessage || "Evaluation run failed.");
+        setErrorMsg(data?.errorMessage || "The test run failed. Try again.");
         return;
       }
       setSummary(data as EvalSummary);
     } catch {
-      setErrorMsg("Unable to reach evaluation endpoint. Please retry.");
+      setErrorMsg("Couldn't reach the test runner. Check your connection and try again.");
     } finally {
       setRunning(false);
     }
@@ -104,68 +101,65 @@ export default function EvaluationSuite({
     ? summary.results.filter((r) => !r.overallPass).length
     : 0;
 
-  const kpiCards = [
+  const figures = [
     {
-      label: `Retrieval Hit@${summary?.topK ?? topK}`,
-      value: summary ? `${summary.retrievalHitAtK}%` : "—",
-      sub: `Target dossier chunk in top ${summary?.topK ?? topK}`,
-      accentClass: "text-indigo-300",
+      label: "Right guide found",
+      value: summary ? `${summary.retrievalHitAtK}%` : "–",
+      note: `Correct passage among the top ${summary?.topK ?? topK}`,
     },
     {
-      label: "Decline Accuracy",
-      value: summary ? `${summary.declineAccuracy}%` : "—",
-      sub: "Gate + refusal precision across 30 queries",
-      accentClass: "text-white",
+      label: "Answered or declined correctly",
+      value: summary ? `${summary.declineAccuracy}%` : "–",
+      note: "Answers what it should, hands off what it should",
     },
     {
-      label: "Groundedness",
-      value: summary
-        ? summary.llmEnabled
-          ? `${summary.groundednessRate}%`
-          : "Key Req."
-        : "—",
-      sub:
+      label: "Answers backed by the guides",
+      value: summary ? (summary.llmEnabled ? `${summary.groundednessRate}%` : "Off") : "–",
+      note:
         geminiConfigured === false
-          ? "Add GEMINI_API_KEY for Layer-2 scoring"
-          : "Verified citations & fact alignment",
-      accentClass: "text-emerald-300",
+          ? "Needs GEMINI_API_KEY to score"
+          : "Checked against the cited passages",
     },
     {
-      label: "Avg Latency",
-      value: summary ? `${summary.avgLatencyMs} ms` : "—",
-      sub: "End-to-end retrieval + synthesis",
-      accentClass: "text-white",
+      label: "Average reply time",
+      value: !summary
+        ? "–"
+        : summary.avgLatencyMs < 1000
+          ? `${summary.avgLatencyMs} ms`
+          : `${(summary.avgLatencyMs / 1000).toFixed(1)} s`,
+      note: "Search plus writing the answer",
     },
   ];
 
-  return (
-    <section
-      id="evaluation"
-      className="relative scroll-mt-24 overflow-hidden bg-[#0E2A24] py-20 text-white sm:py-28"
-    >
-      {/* Subtle 1px Architectural Grid + Ambient Glow */}
-      <div className="grid-overlay-dark pointer-events-none absolute inset-0 z-0" />
-      <div
-        className="ambient-outer-glow pointer-events-none absolute top-12 right-0 left-0 z-0 mx-auto h-[420px] max-w-5xl rounded-full"
-        aria-hidden="true"
-      />
+  const tabs: Array<{ id: FilterTab; label: string; count: number }> = [
+    { id: "ALL", label: "All", count: initialQueries.length },
+    { id: "Direct Fact", label: "Single facts", count: 15 },
+    { id: "Two-Part", label: "Two-part", count: 5 },
+    { id: "Paraphrase / Typo", label: "Typos and rewording", count: 5 },
+    { id: "Out of Scope", label: "Out of scope", count: 5 },
+  ];
+  if (summary) tabs.push({ id: "FAILURES", label: "Needs review", count: failureCount });
 
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
-        {/* Header & Benchmark Trigger */}
-        <FadeInUp className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+  const yesNo = (ok: boolean) => (
+    <strong className={ok ? "text-emerald-300" : "text-rose-300"}>{ok ? "yes" : "no"}</strong>
+  );
+
+  return (
+    <section id="evaluation" className="scroll-mt-24 bg-[#0E2A24] py-20 text-white sm:py-28">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div>
-            <h2 className="font-editorial text-4xl font-semibold text-white sm:text-5xl">
-              Test results: 30 questions
+            <h2 className="font-editorial text-4xl font-semibold text-[#F2F1EC] sm:text-5xl">
+              Test results
             </h2>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-              Labelled benchmark across Direct Fact (15), Two-Part (5),
-              Paraphrase / Typo (5), and Out of Scope (5) queries executed live
-              against{" "}
-              <span className="font-brand font-semibold text-indigo-300">
-                Top-{topK} · Gate {threshold.toFixed(2)} · Prompt{" "}
-                {promptVersion}
-              </span>
-              .
+            <p className="mt-5 max-w-2xl text-[1.0625rem] leading-relaxed text-slate-300">
+              Thirty questions with known answers: 15 single facts, 5 two-part
+              questions, 5 with typos or rewording, and 5 the concierge should
+              turn down. Run them against the live concierge to see how it does.
+            </p>
+            <p className="mt-2 text-sm text-slate-500">
+              Top {topK} passages, relevance gate {threshold.toFixed(2)}, prompt{" "}
+              {promptVersion}
             </p>
           </div>
 
@@ -173,401 +167,231 @@ export default function EvaluationSuite({
             type="button"
             onClick={runBenchmark}
             disabled={running}
-            className="font-brand inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#C9A45C] px-8 py-4 text-xs font-semibold text-[#0E2A24] shadow-lg shadow-[#C9A45C]/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#B48F48] focus:ring-2 focus:ring-[#C9A45C] focus:ring-offset-2 focus:ring-offset-[#0E2A24] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#C9A45C] px-6 py-3.5 text-sm font-semibold text-[#0E2A24] transition-colors hover:bg-[#B48F48] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {running ? (
               <>
                 <Activity className="h-4 w-4 animate-spin" />
-                Running 30 Queries...
+                Running the 30 tests…
               </>
             ) : (
               <>
                 <Play className="h-4 w-4 fill-current" />
-                Run 30-Query Benchmark
+                {summary ? "Run the tests again" : "Run the 30 tests"}
               </>
             )}
           </button>
-        </FadeInUp>
-
-        {/* Staggered KPI Grid (Dark Glassmorphic Cards) */}
-        <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {kpiCards.map((kpi, idx) => (
-            <FadeInUp key={kpi.label} delay={idx * 0.08}>
-              <div className="glass-strong h-full rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#C9A45C]/45">
-                <span className="eyebrow-display text-slate-400">
-                  {kpi.label}
-                </span>
-                <p
-                  className={`font-brand mt-2 text-3xl font-bold tracking-tight sm:text-4xl ${kpi.accentClass}`}
-                >
-                  {kpi.value}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">{kpi.sub}</p>
-              </div>
-            </FadeInUp>
-          ))}
         </div>
 
+        {/* Results read as one ledger line, not four cards */}
+        <dl className="mt-12 grid grid-cols-2 border-y border-white/10 lg:grid-cols-4">
+          {figures.map((f, i) => (
+            <div
+              key={f.label}
+              className={`py-6 pr-4 ${i % 2 ? "pl-4 sm:pl-6" : ""} ${i > 0 ? "lg:border-l lg:border-white/10 lg:pl-6" : ""} ${i % 2 ? "border-l border-white/10 lg:border-l" : ""} ${i < 2 ? "border-b border-white/10 lg:border-b-0" : ""}`}
+            >
+              <dt className="text-sm text-slate-300">{f.label}</dt>
+              <dd className="font-editorial mt-1 text-4xl font-semibold text-[#E8D2A0] tabular-nums sm:text-5xl">
+                {f.value}
+              </dd>
+              <dd className="mt-1 text-xs text-slate-500">{f.note}</dd>
+            </div>
+          ))}
+        </dl>
+
         {errorMsg && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-rose-400/35 bg-rose-500/15 p-4 text-sm text-rose-100">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" />
-            <span>{errorMsg}</span>
-          </div>
+          <p className="mt-6 flex items-center gap-2.5 rounded-xl border border-rose-300/30 bg-rose-400/10 p-4 text-sm text-rose-100">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {errorMsg}
+          </p>
         )}
 
         {summary && !summary.llmEnabled && (
-          <div className="glass-soft mb-6 flex items-center gap-3 rounded-2xl border-amber-400/30 p-4 text-xs text-amber-200">
-            <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
-            <span>
-              Benchmark ran in <strong>Layer-1 Retrieval + Gate mode</strong>{" "}
-              because <code className="font-mono text-white">GEMINI_API_KEY</code>{" "}
-              is not set. Retrieval Hit@K and Gate Decline Accuracy reflect live
-              vector measurements.
-            </span>
-          </div>
+          <p className="mt-6 rounded-xl border border-amber-300/30 bg-amber-400/10 p-4 text-sm text-amber-100">
+            Only the search and the relevance gate were tested, because the
+            site has no <code className="text-white">GEMINI_API_KEY</code>. The
+            first two figures are real; answers weren&apos;t generated.
+          </p>
         )}
 
-        {/* Filter Bar */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: "ALL", label: "All (30)" },
-                { id: "Direct Fact", label: "Direct Fact (15)" },
-                { id: "Two-Part", label: "Two-Part (5)" },
-                { id: "Paraphrase / Typo", label: "Paraphrase / Typo (5)" },
-                { id: "Out of Scope", label: "Out of Scope (5)" },
-              ] as Array<{ id: FilterTab; label: string }>
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveFilter(tab.id)}
-                className={`font-brand rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                  activeFilter === tab.id
-                    ? "border-[#C9A45C] bg-[#C9A45C] text-[#0E2A24] shadow-sm shadow-[#C9A45C]/30"
-                    : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-
-            {summary && (
-              <button
-                type="button"
-                onClick={() => setActiveFilter("FAILURES")}
-                className={`font-brand rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                  activeFilter === "FAILURES"
-                    ? "border-rose-500 bg-rose-500 text-white"
-                    : "border-rose-400/30 bg-rose-500/15 text-rose-300 hover:border-rose-400/60"
-                }`}
-              >
-                Failures Only ({failureCount})
-              </button>
-            )}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-x-1 gap-y-2" role="tablist" aria-label="Filter questions">
+            {tabs.map((tab) => {
+              const active = activeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveFilter(tab.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                    active
+                      ? tab.id === "FAILURES"
+                        ? "bg-rose-300 font-semibold text-[#0E2A24]"
+                        : "bg-[#C9A45C] font-semibold text-[#0E2A24]"
+                      : tab.id === "FAILURES"
+                        ? "text-rose-200 hover:bg-white/5"
+                        : "text-slate-300 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  {tab.label} <span className="tabular-nums opacity-70">{tab.count}</span>
+                </button>
+              );
+            })}
           </div>
-
           {summary && (
-            <span className="eyebrow-display text-slate-400">
-              Overall Pass Rate:{" "}
-              <strong className="text-white">
-                {summary.overallPassRate}%
-              </strong>
-            </span>
+            <p className="text-sm text-slate-300">
+              Passed overall:{" "}
+              <strong className="text-white tabular-nums">{summary.overallPassRate}%</strong>
+            </p>
           )}
         </div>
 
-        {/* Benchmark Results Table (Dark Glassmorphic Container) */}
-        <FadeInUp delay={0.1}>
-          <div className="glass-strong overflow-hidden rounded-3xl">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-white/10 bg-[#0E2A24]/70">
-                    <th className="eyebrow-display px-3 py-4 sm:px-5 text-slate-400">
-                      ID
-                    </th>
-                    <th className="eyebrow-display hidden px-3 py-4 sm:px-4 text-slate-400 sm:table-cell">
-                      Category
-                    </th>
-                    <th className="eyebrow-display px-3 py-4 sm:px-4 text-slate-400">
-                      Guest Query
-                    </th>
-                    <th className="eyebrow-display hidden px-3 py-4 whitespace-nowrap text-slate-400 sm:table-cell sm:px-4">
-                      Max Sim
-                    </th>
-                    <th className="eyebrow-display px-3 py-4 sm:px-4 text-slate-400">
-                      Status
-                    </th>
-                    <th className="eyebrow-display px-3 py-4 sm:px-5 text-right text-slate-400">
-                      <span className="sr-only sm:not-sr-only">Inspect</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10">
-                  {rows.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="px-6 py-12 text-center text-sm text-slate-400"
-                      >
-                        No queries match the selected filter.
-                      </td>
-                    </tr>
-                  ) : (
-                    rows.map((row) => {
-                      const id = row.item.id;
-                      const isOpen = expandedRow === id;
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-white/15 text-xs text-slate-400">
+                <th className="py-3 pr-3 font-medium">#</th>
+                <th className="py-3 pr-4 font-medium">Question</th>
+                <th className="hidden py-3 pr-4 font-medium sm:table-cell">Type</th>
+                <th className="hidden py-3 pr-4 font-medium whitespace-nowrap sm:table-cell">
+                  Best match
+                </th>
+                <th className="py-3 pr-3 font-medium">Result</th>
+                <th className="py-3 text-right font-medium">
+                  <span className="sr-only">Details</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.08]">
+              {rows.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-sm text-slate-400">
+                    No questions in this group.
+                  </td>
+                </tr>
+              ) : (
+                rows.map((row) => {
+                  const id = row.item.id;
+                  const isOpen = expandedRow === id;
+                  const res = row.mode === "evaluated" ? row.item : null;
+                  const toggle = (
+                    <button
+                      type="button"
+                      onClick={() => setExpandedRow(isOpen ? null : id)}
+                      aria-expanded={isOpen}
+                      aria-label={`${isOpen ? "Hide" : "Show"} details for ${id}`}
+                      className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+                    >
+                      {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </button>
+                  );
 
-                      if (row.mode === "preview") {
-                        const q = row.item;
-                        return (
-                          <React.Fragment key={id}>
-                            <tr className="transition-colors hover:bg-white/[0.04]">
-                              <td className="font-brand px-3 py-4 sm:px-5 text-xs font-semibold text-slate-400">
-                                {q.id}
-                              </td>
-                              <td className="hidden px-3 py-4 sm:px-4 sm:table-cell">
-                                <span
-                                  className={`font-brand inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
-                                    q.category === "Out of Scope"
-                                      ? "border-rose-400/30 bg-rose-500/15 text-rose-300"
-                                      : "border-white/10 bg-white/5 text-slate-200"
-                                  }`}
-                                >
-                                  {q.category}
-                                </span>
-                              </td>
-                              <td className="px-3 py-4 sm:px-4 text-sm text-slate-100">
-                                {q.query}
-                              </td>
-                              <td className="font-brand hidden px-3 py-4 text-xs text-slate-500 sm:table-cell sm:px-4">
-                                —
-                              </td>
-                              <td className="px-3 py-4 sm:px-4">
-                                <span className="font-brand text-[11px] font-semibold text-slate-400">
-                                  Ready
-                                </span>
-                              </td>
-                              <td className="px-3 py-4 sm:px-5 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setExpandedRow(isOpen ? null : id)
-                                  }
-                                  aria-expanded={isOpen}
-                                  aria-label={`${isOpen ? "Hide" : "Show"} details for ${id}`}
-                                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 transition-colors hover:text-indigo-300"
-                                >
-                                  {isOpen ? (
-                                    <ChevronUp className="h-4 w-4" />
-                                  ) : (
-                                    <ChevronDown className="h-4 w-4" />
-                                  )}
-                                </button>
-                              </td>
-                            </tr>
-                            {isOpen && (
-                              <tr className="bg-[#0E2A24]/70">
-                                <td colSpan={6} className="px-6 py-4">
-                                  <p className="text-xs leading-relaxed text-slate-300">
-                                    <strong className="font-brand text-indigo-300">
-                                      Expected Reference:
-                                    </strong>{" "}
-                                    {q.referenceAnswer}
-                                  </p>
-                                </td>
-                              </tr>
-                            )}
-                          </React.Fragment>
-                        );
-                      }
+                  return (
+                    <React.Fragment key={id}>
+                      <tr className={res && !res.overallPass ? "bg-rose-400/[0.06]" : ""}>
+                        <td className="py-4 pr-3 align-top text-sm text-slate-500 tabular-nums">
+                          {id.replace(/^Q0?/, "")}
+                        </td>
+                        <td className="max-w-md py-4 pr-4 align-top text-[0.9375rem] text-slate-100">
+                          {row.item.query}
+                          <span className="mt-1 block text-xs text-slate-500 sm:hidden">
+                            {row.item.category}
+                            {res && `, best match ${res.maxScore.toFixed(3)}`}
+                          </span>
+                        </td>
+                        <td className="hidden py-4 pr-4 align-top text-sm text-slate-400 sm:table-cell">
+                          {row.item.category}
+                        </td>
+                        <td className="hidden py-4 pr-4 align-top text-sm tabular-nums sm:table-cell">
+                          {res ? (
+                            <span className={res.maxScore >= threshold ? "text-slate-200" : "text-rose-200"}>
+                              {res.maxScore.toFixed(3)}
+                            </span>
+                          ) : (
+                            <span className="text-slate-600">–</span>
+                          )}
+                        </td>
+                        <td className="py-4 pr-3 align-top text-sm whitespace-nowrap">
+                          {!res ? (
+                            <span className="text-slate-500">Not run</span>
+                          ) : res.overallPass ? (
+                            <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Passed
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-rose-200">
+                              <XCircle className="h-4 w-4" />
+                              Needs review
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 text-right align-top">{toggle}</td>
+                      </tr>
 
-                      const res = row.item;
-                      return (
-                        <React.Fragment key={id}>
-                          <tr
-                            className={`transition-colors hover:bg-white/[0.04] ${
-                              !res.overallPass ? "bg-rose-500/[0.06]" : ""
-                            }`}
-                          >
-                            <td className="font-brand px-3 py-4 sm:px-5 text-xs font-semibold text-slate-400">
-                              {res.id}
-                            </td>
-                            <td className="hidden px-3 py-4 sm:px-4 sm:table-cell">
-                              <span
-                                className={`font-brand inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
-                                  res.category === "Out of Scope"
-                                    ? "border-rose-400/30 bg-rose-500/15 text-rose-300"
-                                    : "border-white/10 bg-white/5 text-slate-200"
-                                }`}
-                              >
-                                {res.category}
-                              </span>
-                            </td>
-                            <td className="max-w-md px-3 py-4 sm:px-4 text-sm text-slate-100">
-                              {res.query}
-                              {/* Max-sim column is hidden on phones; show the score under the query instead */}
-                              <span
-                                className={`font-brand mt-1 block text-[11px] font-semibold sm:hidden ${
-                                  res.maxScore >= threshold ? "text-indigo-300" : "text-rose-300"
-                                }`}
-                              >
-                                sim {res.maxScore.toFixed(3)}
-                              </span>
-                            </td>
-                            <td className="font-brand hidden px-3 py-4 text-xs font-semibold sm:table-cell sm:px-4">
-                              <span
-                                className={
-                                  res.maxScore >= threshold
-                                    ? "text-indigo-300"
-                                    : "text-rose-300"
-                                }
-                              >
-                                {res.maxScore.toFixed(3)}
-                              </span>
-                            </td>
-                            <td className="px-3 py-4 sm:px-4">
-                              {res.overallPass ? (
-                                <span className="font-brand inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
-                                  <CheckCircle2 className="h-4 w-4" />
-                                  PASS
-                                </span>
-                              ) : (
-                                <span className="font-brand inline-flex items-center gap-1.5 text-xs font-semibold text-rose-300">
-                                  <XCircle className="h-4 w-4" />
-                                  REVIEW
-                                </span>
-                              )}
-                            </td>
-                            <td className="px-3 py-4 sm:px-5 text-right">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedRow(isOpen ? null : id)
-                                }
-                                aria-expanded={isOpen}
-                                aria-label={`${isOpen ? "Hide" : "Show"} details for ${id}`}
-                                className="font-brand inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-indigo-300"
-                              >
-                                <span className="hidden text-[11px] sm:inline">
-                                  {res.latencyMs}ms
-                                </span>
-                                {isOpen ? (
-                                  <ChevronUp className="h-4 w-4" />
-                                ) : (
-                                  <ChevronDown className="h-4 w-4" />
-                                )}
-                              </button>
-                            </td>
-                          </tr>
-
-                          <AnimatePresence initial={false}>
-                            {isOpen && (
-                              <tr className="bg-[#0E2A24]/75">
-                                <td colSpan={6} className="px-6 py-5">
-                                  <motion.div
-                                    initial={{ opacity: 0, y: -4 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -4 }}
-                                    transition={{ duration: 0.2 }}
-                                    className="grid grid-cols-1 gap-4 lg:grid-cols-12"
-                                  >
-                                    <div className="space-y-2 lg:col-span-7">
-                                      <div className="flex flex-wrap items-center gap-2">
-                                        <span className="eyebrow-display text-indigo-300">
-                                          Pipeline Output ({res.actualStatus})
-                                        </span>
-                                        {res.actualStatus === "declined" && (
-                                          <span className="font-brand inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-rose-300">
-                                            <ShieldAlert className="h-3 w-3" />
-                                            Handoff
-                                          </span>
-                                        )}
-                                      </div>
-                                      <p className="glass-soft rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-100">
-                                        {res.answer.replace(
-                                          /\*\*([^*]+)\*\*/g,
-                                          "$1"
-                                        )}
-                                      </p>
-                                      <div className="font-brand flex flex-wrap gap-4 text-[11px] text-slate-400">
-                                        <span>
-                                          Retrieval Hit:{" "}
-                                          <strong
-                                            className={
-                                              res.retrievalHit
-                                                ? "text-emerald-300"
-                                                : "text-rose-300"
-                                            }
-                                          >
-                                            {res.retrievalHit ? "YES" : "NO"}
-                                          </strong>
-                                        </span>
-                                        <span>
-                                          Decline/Answer Alignment:{" "}
-                                          <strong
-                                            className={
-                                              res.declineCorrect
-                                                ? "text-emerald-300"
-                                                : "text-rose-300"
-                                            }
-                                          >
-                                            {res.declineCorrect ? "YES" : "NO"}
-                                          </strong>
-                                        </span>
-                                        <span>
-                                          Groundedness:{" "}
-                                          <strong
-                                            className={
-                                              res.groundedPass
-                                                ? "text-emerald-300"
-                                                : "text-rose-300"
-                                            }
-                                          >
-                                            {res.groundedPass ? "PASS" : "FAIL"}
-                                          </strong>
-                                        </span>
-                                      </div>
-                                    </div>
-
-                                    <div className="space-y-2 lg:col-span-5">
-                                      <span className="eyebrow-display text-slate-400">
-                                        Top Retrieved Chunks
+                      {isOpen && (
+                        <tr>
+                          <td colSpan={6} className="pb-6">
+                            {!res ? (
+                              <p className="rounded-xl bg-white/[0.04] p-4 text-sm text-slate-300">
+                                <span className="text-slate-400">Expected answer: </span>
+                                {(row.item as EvalQuery).referenceAnswer}
+                              </p>
+                            ) : (
+                              <div className="grid gap-5 rounded-xl bg-white/[0.04] p-4 sm:p-5 lg:grid-cols-12">
+                                <div className="lg:col-span-7">
+                                  <p className="text-xs text-slate-400">
+                                    What the concierge said
+                                    {res.actualStatus === "declined" && (
+                                      <span className="ml-2 inline-flex items-center gap-1 text-rose-200">
+                                        <ShieldAlert className="h-3 w-3" />
+                                        passed to the front desk
                                       </span>
-                                      <div className="space-y-2">
-                                        {res.sources.slice(0, 3).map((s, i) => (
-                                          <div
-                                            key={`${s.id}-${i}`}
-                                            className="glass-soft rounded-xl p-3 text-xs"
-                                          >
-                                            <div className="font-brand flex items-center justify-between gap-2">
-                                              <span className="font-semibold text-slate-100">
-                                                [{s.file}, {s.section}]
-                                              </span>
-                                              <span className="font-semibold text-indigo-300">
-                                                {s.score.toFixed(4)}
-                                              </span>
-                                            </div>
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  </motion.div>
-                                </td>
-                              </tr>
+                                    )}
+                                  </p>
+                                  <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap text-slate-100">
+                                    {res.answer.replace(/\*\*([^*]+)\*\*/g, "$1")}
+                                  </p>
+                                  <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-400">
+                                    <span>Right guide found: {yesNo(res.retrievalHit)}</span>
+                                    <span>Answered or declined correctly: {yesNo(res.declineCorrect)}</span>
+                                    <span>Backed by the guides: {yesNo(res.groundedPass)}</span>
+                                    <span className="tabular-nums">{res.latencyMs} ms</span>
+                                  </p>
+                                </div>
+                                <div className="lg:col-span-5">
+                                  <p className="text-xs text-slate-400">Closest passages</p>
+                                  <ol className="mt-2 space-y-2">
+                                    {res.sources.slice(0, 3).map((s, i) => (
+                                      <li
+                                        key={`${s.id}-${i}`}
+                                        className="flex items-baseline justify-between gap-3 text-xs"
+                                      >
+                                        <span className="min-w-0">
+                                          <span className="text-slate-200">{s.section}</span>
+                                          <span className="block truncate text-slate-500">{s.file}</span>
+                                        </span>
+                                        <span className="shrink-0 text-slate-300 tabular-nums">
+                                          {s.score.toFixed(3)}
+                                        </span>
+                                      </li>
+                                    ))}
+                                  </ol>
+                                </div>
+                              </div>
                             )}
-                          </AnimatePresence>
-                        </React.Fragment>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </FadeInUp>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );
