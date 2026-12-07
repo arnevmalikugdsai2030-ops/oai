@@ -7,6 +7,15 @@ last_updated: 2026-01-15
 
 # Hotel Aurelia Grand — Infinity Pool, Aurelia Spa & Fitness Studio
 
+## On-Property Activities, Experiences & Recreation
+
+Hotel Aurelia Grand offers a curated collection of on-property **activities and wellness experiences** for guests throughout the day and evening:
+
+- **Rooftop Infinity Pool & Cabanas (Floor 5):** Swim year-round in the heated **29°C / 84°F** saltwater pool (**6:00 AM – 10:00 PM**), reserve a shaded poolside cabana, or enjoy Mediterranean spritzes at **Solis Poolside Pavilion**.
+- **Aurelia Spa & Hydrotherapy Thermal Circuit (Floor 4):** Indulge in massages, facials, eucalyptus steam rooms, Finnish cedar saunas, salt vitality pools, and cold plunges (**9:00 AM – 9:00 PM**).
+- **24/7 Movement, Sunrise Yoga & Breathwork (Floor 4):** Train anytime in the Fitness Studio, join **complimentary sunrise yoga** (Tuesday–Saturday at **7:00 AM**), or attend evening **sound-bath meditation classes** (Thursday & Sunday at **6:00 PM**).
+- **Evening Cocktails, Afternoon Tea & Cellar Tastings:** Experience classic **Afternoon Tea** in The Aurelia Conservatory (**2:00 PM – 5:00 PM**), Friday–Sunday sommelier **wine cellar tastings** at **4:30 PM** in L'Orangerie, or twilight botanical cocktails overlooking the skyline at **Soraia Rooftop Bar** (Floor 24).
+
 ## Heated Rooftop Infinity Pool & Terrace Hours
 
 Located on **Floor 5**, our heated saltwater infinity pool and limestone sun deck are open daily from **6:00 AM to 10:00 PM** year-round (water temperature maintained at a constant **29°C / 84°F**).

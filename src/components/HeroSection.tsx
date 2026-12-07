@@ -2,13 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowDownRight } from "lucide-react";
 
 const CYCLING_QUESTIONS = [
-  "What time is checkout?",
-  "Is the pool open late?",
-  "Can I book an airport shuttle?",
-  "wen is brekfast",
+  "What time is breakfast served?",
+  "Can I order lunch?",
+  "Any fun activities?",
+  "Local attractions",
 ];
 
 export default function HeroSection() {
@@ -44,156 +44,123 @@ export default function HeroSection() {
   const typedPreview = CYCLING_QUESTIONS[questionIdx].slice(0, charCount);
 
   return (
-    <section className="relative overflow-hidden bg-[#0f172a] pt-32 pb-24 text-white sm:pt-40 sm:pb-32">
-      {/* 1px Architectural Grid Overlay faded at edges */}
-      <div className="grid-overlay-dark pointer-events-none absolute inset-0 z-0" />
+    <section className="border-b border-[#F5EDE2]/[0.14] bg-[#0B2030] py-14 md:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="mb-6 flex flex-wrap items-center gap-3">
+            <span className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-3 py-1.5 text-[#E2705A]">
+              HOTEL AURELIA GRAND · DESERT EDITION
+            </span>
+            <span className="desert-mono text-[#F5EDE2]/55">
+              HYBRID RETRIEVAL · 0.22 GATE · DIAL 0 HANDOFF
+            </span>
+          </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12">
-          {/* Editorial Copy Column */}
+          <h1 className="font-desert-display text-[clamp(3.25rem,10vw,8.5rem)] text-[#F5EDE2]">
+            THE{" "}
+            <span className="desert-flourish text-[#E2705A]">Always-On</span>{" "}
+            <span className="block">CONCIERGE</span>
+          </h1>
+        </motion.div>
+
+        <div className="mt-10 grid grid-cols-1 items-center gap-10 border-t border-[#F5EDE2]/[0.14] pt-10 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7"
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col justify-between lg:col-span-6"
           >
-            <div className="glass-soft mb-7 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[#6366f1]" />
-              <span className="eyebrow-display text-slate-200">
-                Hotel Aurelia Grand · Hospitality Intelligence
-              </span>
-            </div>
-
-            <h1 className="font-editorial text-5xl font-semibold tracking-tight text-white sm:text-6xl lg:text-7xl">
-              The Always-On{" "}
-              <span className="bg-gradient-to-r from-indigo-300 via-white to-slate-300 bg-clip-text text-transparent">
-                Concierge
-              </span>{" "}
-              for Modern Luxury.
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
-              Enterprise-grade guest assistance grounded exclusively in Hotel
-              Aurelia Grand’s verified property dossiers. Powered by{" "}
-              <span className="font-medium text-white">MiniLM-L6-v2</span>{" "}
-              vector retrieval, a deterministic{" "}
-              <span className="font-brand font-medium text-indigo-300">
-                0.28
-              </span>{" "}
-              relevance gate, and concise inline citations.
+            <p className="font-desert-body text-[15px] text-[#F5EDE2]/85 sm:text-[16px]">
+              Warm editorial guest intelligence grounded exclusively in Hotel
+              Aurelia Grand’s ten verified property dossiers. Powered by hybrid
+              semantic-lexical retrieval, casual query expansion, and
+              deterministic scope protection.
             </p>
 
-            {/* Cycling Guest Query Typing Indicator */}
-            <div className="glass-soft mt-7 flex items-center gap-3 rounded-2xl px-4 py-3.5">
-              <span className="font-brand shrink-0 rounded-lg bg-[#6366f1]/20 px-2.5 py-1 text-[11px] font-semibold tracking-tight text-indigo-300">
-                GUEST ASKED
+            {/* Recessed Inquiry Preview Bar */}
+            <div className="mt-7 flex flex-wrap items-center gap-3 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-4 py-3.5">
+              <span className="desert-mono rounded-[2px] bg-[#C64A32] px-2.5 py-1 text-[#F5EDE2]">
+                GUEST
               </span>
-              <p className="font-sans text-sm text-slate-100 sm:text-base">
+              <p className="font-desert-body text-[15px] text-[#F5EDE2]">
                 “{typedPreview}
-                <span className="typing-cursor" aria-hidden="true" />”
+                <span className="desert-cursor" aria-hidden="true" />”
               </p>
             </div>
 
-            {/* CTAs */}
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            {/* Coral Primary + Dark Hairline Secondary CTAs */}
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <a
                 href="#concierge"
-                className="font-brand inline-flex items-center gap-2.5 rounded-full bg-[#6366f1] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#6366f1]/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:ring-offset-2 focus:ring-offset-[#0f172a] focus:outline-none"
+                className="desert-mono inline-flex items-center gap-2.5 rounded-[2px] bg-[#C64A32] px-6 py-4 text-[#F5EDE2] transition-colors duration-200 hover:bg-[#A83D28]"
               >
-                Open Concierge Studio
-                <ArrowRight className="h-4 w-4" />
+                OPEN CONCIERGE DESK
+                <ArrowDownRight className="h-3.5 w-3.5" />
               </a>
-
               <a
                 href="#evaluation"
-                className="glass-soft font-brand inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10"
+                className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-6 py-4 text-[#F5EDE2] transition-colors duration-200 hover:border-[#E2705A] hover:text-[#E2705A]"
               >
-                Run 30-Query Benchmark
+                30-QUERY EVALUATION
               </a>
             </div>
 
-            {/* Trust Metrics Row */}
-            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-7">
-              <div>
-                <p className="font-brand text-2xl font-bold tracking-tight text-white">
+            {/* Hairline Telemetry Strip */}
+            <div className="mt-10 grid grid-cols-3 divide-x divide-[#F5EDE2]/[0.14] rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F]">
+              <div className="p-4">
+                <span className="font-desert-display block text-2xl text-[#E2705A] sm:text-3xl">
                   100%
-                </p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Retrieval Hit@4 Accuracy
-                </p>
+                </span>
+                <span className="desert-mono mt-1 block text-[#F5EDE2]/55">
+                  HIT@6
+                </span>
               </div>
-              <div>
-                <p className="font-brand text-2xl font-bold tracking-tight text-indigo-300">
-                  cos ≥ 0.28
-                </p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Zero-Hallucination Gate
-                </p>
+              <div className="p-4">
+                <span className="font-desert-display block text-2xl text-[#F5EDE2] sm:text-3xl">
+                  0.22
+                </span>
+                <span className="desert-mono mt-1 block text-[#F5EDE2]/55">
+                  HYBRID GATE
+                </span>
               </div>
-              <div>
-                <p className="font-brand text-2xl font-bold tracking-tight text-white">
+              <div className="p-4">
+                <span className="font-desert-display block text-2xl text-[#E2705A] sm:text-3xl">
                   24 / 7
-                </p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Front Desk Handoff (Dial 0)
-                </p>
+                </span>
+                <span className="desert-mono mt-1 block text-[#F5EDE2]/55">
+                  DIAL 0 DESK
+                </span>
               </div>
             </div>
           </motion.div>
 
-          {/* Right Atmospheric Visual Frame with Ambient Outer Glow */}
+          {/* Warm Desert Architectural Property Photography */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="relative lg:col-span-5"
+            transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6"
           >
-            <div
-              className="ambient-outer-glow pointer-events-none absolute -inset-4 rounded-3xl"
-              aria-hidden="true"
-            />
-            <div className="glass-strong relative overflow-hidden rounded-3xl p-3">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
+            <div className="group overflow-hidden rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] p-2.5">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#F5EDE2]/[0.14]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1400&q=85"
-                  alt="Hotel Aurelia Grand architectural evening facade"
-                  className="h-full w-full object-cover"
+                  alt="Hotel Aurelia Grand architectural twilight exterior"
+                  className="desert-photo h-full w-full object-cover"
                 />
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(15,23,42,0.1) 0%, rgba(15,23,42,0.55) 60%, rgba(15,23,42,0.92) 100%)",
-                  }}
-                />
-
-                {/* Overlay Atmospheric Telemetry Card */}
-                <div className="glass-strong absolute right-4 bottom-4 left-4 rounded-2xl p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="eyebrow-display text-[10px] text-indigo-300">
-                      Grounded Response Preview
-                    </span>
-                    <span className="font-brand inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                      <CheckCircle2 className="h-3 w-3" />
-                      cos = 0.552
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-100">
-                    “Standard check-out at Hotel Aurelia Grand is{" "}
-                    <strong className="font-semibold text-white">
-                      12:00 PM (noon)
-                    </strong>
-                    , with complimentary 48-hour luggage storage at the Bell
-                    Desk.”
-                  </p>
-                  <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-400">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#6366f1]" />
-                    <span className="font-brand">
-                      [02_checkin_checkout_policies.md]
-                    </span>
-                  </div>
-                </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 pb-1">
+                <span className="desert-mono text-[#F5EDE2]">
+                  480 AURELIA PROMENADE
+                </span>
+                <span className="desert-mono text-[#E2705A]">
+                  10 VERIFIED DOSSIERS · DIAL 0
+                </span>
               </div>
             </div>
           </motion.div>

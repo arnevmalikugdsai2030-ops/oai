@@ -1,32 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, Lora, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-
-const lora = Lora({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-lora",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Hotel Aurelia Grand — The Always-On Concierge",
   description:
-    "Modern atmospheric hospitality AI concierge for Hotel Aurelia Grand. Grounded RAG retrieval, deterministic relevance gating, and live 30-query benchmark telemetry.",
+    "Warm Desert Photographic editorial hospitality intelligence for Hotel Aurelia Grand. Hybrid RAG retrieval, deterministic relevance gating, and multi-turn evaluation.",
 };
 
 export default function RootLayout({
@@ -35,11 +13,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${lora.variable} ${inter.variable} ${spaceGrotesk.variable}`}
-    >
-      <body className="min-h-screen bg-[#0f172a] font-sans text-white antialiased selection:bg-[#6366f1]/30 selection:text-white">
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400;0,62..125,800;1,62..125,300&family=IBM+Plex+Mono:wght@400&display=swap"
+        />
+      </head>
+      <body className="min-h-screen bg-[#0B2030] text-[#F5EDE2] antialiased selection:bg-[#C64A32] selection:text-[#F5EDE2]">
         {children}
       </body>
     </html>

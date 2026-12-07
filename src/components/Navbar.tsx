@@ -1,27 +1,23 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 
 interface NavbarProps {
   geminiConfigured: boolean | null;
 }
 
 const NAV_ITEMS = [
-  { id: "concierge", label: "CONCIERGE", href: "#concierge" },
-  { id: "architecture", label: "ARCHITECTURE", href: "#architecture" },
-  { id: "knowledge-base", label: "KNOWLEDGE BASE", href: "#knowledge-base" },
-  { id: "evaluation", label: "EVALUATION", href: "#evaluation" },
+  { id: "concierge", label: "Concierge", href: "#concierge" },
+  { id: "architecture", label: "Architecture", href: "#architecture" },
+  { id: "knowledge-base", label: "Knowledge Base", href: "#knowledge-base" },
+  { id: "evaluation", label: "Evaluation", href: "#evaluation" },
 ];
 
 export default function Navbar({ geminiConfigured }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
   const [activeNav, setActiveNav] = useState<string>("concierge");
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 16);
-
       const scrollPos = window.scrollY + 180;
       let current = "concierge";
       for (const item of NAV_ITEMS) {
@@ -38,48 +34,27 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
   }, []);
 
   return (
-    <header
-      className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "glass-strong border-b border-white/10 py-3.5"
-          : "border-b border-transparent bg-transparent py-5"
-      }`}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-        <a href="#" className="group flex items-center gap-3.5">
-          {/* Minimal geometric hotel emblem with 180-degree rotation on hover */}
-          <div className="glass-soft flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 group-hover:border-[#6366f1]/60">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-5 w-5 text-white transition-transform duration-500 group-hover:rotate-180"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 2.5L20 12L12 21.5L4 12L12 2.5Z"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M12 7L15.5 12L12 17L8.5 12L12 7Z"
-                stroke="#6366f1"
-                strokeWidth="1.5"
-              />
-              <circle cx="12" cy="12" r="1.25" fill="currentColor" />
-            </svg>
+    <header className="sticky top-0 z-50 border-b border-[#F5EDE2]/[0.14] bg-[#0B2030]/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+        <a href="#" className="group flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] transition-colors duration-200 group-hover:border-[#C64A32]">
+            <span className="font-desert-display text-base text-[#F5EDE2]">
+              A
+            </span>
           </div>
 
           <div className="flex flex-col">
-            <span className="font-brand text-sm font-bold tracking-tight text-white">
-              Hotel Aurelia Grand
+            <span className="font-desert-display text-base text-[#F5EDE2] sm:text-lg">
+              HOTEL <span className="desert-flourish text-[#E2705A]">Aurelia</span>{" "}
+              GRAND
             </span>
-            <span className="eyebrow-display mt-0.5 text-[10px] text-slate-400">
-              Always-On Concierge
+            <span className="desert-mono mt-0.5 text-[#F5EDE2]/55">
+              ALWAYS-ON CONCIERGE
             </span>
           </div>
         </a>
 
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden items-center gap-6 md:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = activeNav === item.id;
             return (
@@ -87,21 +62,12 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setActiveNav(item.id)}
-                className={`font-brand relative rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] transition-colors duration-200 ${
-                  isActive ? "text-white" : "text-slate-300 hover:text-white"
+                className={`desert-mono border-b-2 py-1 transition-colors duration-200 ${
+                  isActive
+                    ? "border-[#C64A32] text-[#F5EDE2]"
+                    : "border-transparent text-[#F5EDE2]/55 hover:text-[#F5EDE2]"
                 }`}
               >
-                {isActive && (
-                  <motion.span
-                    layoutId="activeNav"
-                    transition={{
-                      type: "spring",
-                      stiffness: 380,
-                      damping: 32,
-                    }}
-                    className="absolute inset-0 -z-10 rounded-full border border-[#6366f1]/45 bg-[#6366f1]/20"
-                  />
-                )}
                 {item.label}
               </a>
             );
@@ -109,24 +75,22 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-3">
-          <div className="glass-soft hidden items-center gap-2 rounded-full px-3.5 py-1.5 sm:flex">
+          <div className="hidden items-center gap-2 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-3 py-1.5 sm:flex">
             <span
               className={`h-2 w-2 rounded-full ${
-                geminiConfigured === false
-                  ? "bg-amber-400"
-                  : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"
+                geminiConfigured === false ? "bg-[#F5EDE2]/45" : "bg-[#E2705A]"
               }`}
             />
-            <span className="font-brand text-[11px] font-medium tracking-tight text-slate-200">
-              {geminiConfigured === false ? "API Key Required" : "RAG Online"}
+            <span className="desert-mono text-[#F5EDE2]/75">
+              {geminiConfigured === false ? "KEY NEEDED" : "RAG ONLINE"}
             </span>
           </div>
 
           <a
             href="#concierge"
-            className="font-brand rounded-full bg-[#6366f1] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:outline-none"
+            className="desert-mono rounded-[2px] bg-[#C64A32] px-4 py-2.5 text-[#F5EDE2] transition-colors duration-200 hover:bg-[#A83D28]"
           >
-            Launch Concierge
+            ASK CONCIERGE
           </a>
         </div>
       </div>

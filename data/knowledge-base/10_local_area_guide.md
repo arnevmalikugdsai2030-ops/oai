@@ -7,9 +7,9 @@ last_updated: 2026-01-15
 
 # Hotel Aurelia Grand — Local Area, Transit & Emergency Guide
 
-## Cultural District Landmarks & Walking Attractions
+## Local Attractions, Sightseeing & Things to Do Nearby
 
-Hotel Aurelia Grand sits in the heart of the pedestrian-friendly **Cultural District**, within a 10-minute walk of major museums, waterfront parks, and luxury retail:
+Hotel Aurelia Grand sits in the heart of the pedestrian-friendly **Cultural District**, within a short walk or complimentary House Car ride (2-mile radius) of top **local attractions, sightseeing landmarks, and things to do**:
 - **Museum of Modern & Contemporary Architecture (MoCA):** 2 blocks north (4-minute walk). Open Tuesday–Sunday, 10:00 AM–6:00 PM (late Fridays until 9:00 PM). Complimentary skip-the-line passes are available at our Concierge desk.
 - **Aurelia Botanical Conservatory & Sculpture Park:** Directly across Aurelia Promenade (2-minute walk). Ideal for morning runs (2.4 km perimeter trail) and dog walking.
 - **Symphony Hall & Lyric Opera House:** 3 blocks east (6-minute walk). Concierge holds prime house seats for weekend performances—dial **0** for availability.

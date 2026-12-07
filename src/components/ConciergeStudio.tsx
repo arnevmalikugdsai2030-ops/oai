@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Database,
   PhoneCall,
@@ -11,6 +13,7 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -21,8 +24,11 @@ import { FadeInUp } from "./MotionPrimitives";
 interface ConciergeStudioProps {
   geminiConfigured: boolean | null;
   topK: number;
+  setTopK: (v: number) => void;
   threshold: number;
+  setThreshold: (v: number) => void;
   promptVersion: PromptVersion;
+  setPromptVersion: (v: PromptVersion) => void;
 }
 
 interface ChatTurn {
@@ -33,20 +39,20 @@ interface ChatTurn {
 
 const STARTER_PILLS = [
   {
-    label: "What time is checkout?",
-    tag: "Direct Fact",
+    label: "where do i sleep",
+    tag: "ACCOMMODATIONS",
   },
   {
-    label: "Is the pool open late, and do I need a towel?",
-    tag: "Two-Part",
+    label: "can i order lunch",
+    tag: "DINING · 24H",
   },
   {
-    label: "wen is brekfast",
-    tag: "Typo Resilient",
+    label: "any fun activities",
+    tag: "EXPERIENCES",
   },
   {
-    label: "What's the weather tomorrow?",
-    tag: "Refusal Gate",
+    label: "local attractions",
+    tag: "AREA GUIDE",
   },
 ];
 
@@ -63,12 +69,19 @@ function formatConciergeDisplayText(raw: string): string {
 export default function ConciergeStudio({
   geminiConfigured,
   topK,
+  setTopK,
   threshold,
+  setThreshold,
   promptVersion,
+  setPromptVersion,
 }: ConciergeStudioProps) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const [expandedSources, setExpandedSources] = useState<
+    Record<string, boolean>
+  >({});
+  const [paramsOpen, setParamsOpen] = useState(false);
   const [failedRequest, setFailedRequest] = useState<{
     query: string;
     message: string;
@@ -178,401 +191,503 @@ export default function ConciergeStudio({
     }
   }
 
+  function toggleSources(id: string) {
+    setExpandedSources((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
+
   const lastTurn = turns[turns.length - 1];
 
   return (
     <section
       id="concierge"
-      className="relative scroll-mt-24 overflow-hidden border-t border-white/10 bg-[#0f172a] py-24 text-white sm:py-32"
+      className="scroll-mt-20 bg-[#0B2030] py-14 text-[#F5EDE2] md:py-20"
     >
-      {/* 1px Architectural Grid Overlay */}
-      <div className="grid-overlay-dark pointer-events-none absolute inset-0 z-0" />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Section Header */}
-        <FadeInUp className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <FadeInUp className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="eyebrow-display text-indigo-400">
-              Live Hospitality Intelligence
+            <span className="desert-mono text-[#E2705A]">
+              LIVE HOSPITALITY INTELLIGENCE
             </span>
-            <h2 className="font-editorial mt-3 text-4xl font-semibold text-white sm:text-5xl">
-              Concierge Studio
+            <h2 className="font-desert-display mt-2 text-4xl text-[#F5EDE2] sm:text-6xl">
+              THE{" "}
+              <span className="desert-flourish text-[#E2705A]">Concierge</span>{" "}
+              STUDIO
             </h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-300">
-              Test live guest inquiries, inspect exact cosine similarity
-              scores, and tune the{" "}
-              <span className="font-brand text-indigo-300">
-                {threshold.toFixed(2)}
-              </span>{" "}
-              relevance gate in real time.
-            </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setParamsOpen((v) => !v)}
+              className={`desert-mono inline-flex items-center gap-2 rounded-[2px] border px-4 py-2.5 transition-colors duration-200 ${
+                paramsOpen
+                  ? "border-[#C64A32] bg-[#C64A32] text-[#F5EDE2]"
+                  : "border-[#F5EDE2]/[0.14] bg-[#07141F] text-[#F5EDE2] hover:border-[#E2705A]"
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              {paramsOpen ? "HIDE PARAMETERS" : "PARAMETERS"}
+            </button>
             {(turns.length > 0 || failedRequest) && (
               <button
                 type="button"
                 onClick={handleClearChat}
-                className="glass-soft font-brand inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-slate-300 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:text-white"
+                className="desert-mono inline-flex items-center gap-2 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-4 py-2.5 text-[#F5EDE2]/70 transition-colors duration-200 hover:border-[#C64A32] hover:text-[#F5EDE2]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Clear Chat
+                CLEAR CHAT
               </button>
             )}
           </div>
         </FadeInUp>
 
-        {/* Missing GEMINI_API_KEY Configuration Banner */}
-        {geminiConfigured === false && (
-          <div className="glass-soft mb-8 flex flex-col items-start justify-between gap-4 rounded-2xl border-amber-400/30 p-5 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3.5">
-              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
-                <AlertTriangle className="h-4 w-4" />
+        {/* Collapsible RAG Controls Panel */}
+        <AnimatePresence initial={false}>
+          {paramsOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25 }}
+              className="mb-6 overflow-hidden"
+            >
+              <div className="grid grid-cols-1 gap-6 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] p-5 md:grid-cols-3">
+                <div>
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <label
+                      htmlFor="topk-slider"
+                      className="desert-mono text-[#F5EDE2]/55"
+                    >
+                      RETRIEVAL TOP-K
+                    </label>
+                    <span className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] px-2.5 py-0.5 text-[#E2705A]">
+                      K = {topK}
+                    </span>
+                  </div>
+                  <input
+                    id="topk-slider"
+                    type="range"
+                    min={1}
+                    max={8}
+                    step={1}
+                    value={topK}
+                    onChange={(e) => setTopK(Number(e.target.value))}
+                    className="desert-slider w-full"
+                  />
+                </div>
+
+                <div>
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <label
+                      htmlFor="threshold-slider"
+                      className="desert-mono text-[#F5EDE2]/55"
+                    >
+                      RELEVANCE GATE
+                    </label>
+                    <span className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] px-2.5 py-0.5 text-[#E2705A]">
+                      SCORE ≥ {threshold.toFixed(2)}
+                    </span>
+                  </div>
+                  <input
+                    id="threshold-slider"
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={threshold}
+                    onChange={(e) => setThreshold(Number(e.target.value))}
+                    className="desert-slider w-full"
+                  />
+                </div>
+
+                <div>
+                  <span className="desert-mono mb-2.5 block text-[#F5EDE2]/55">
+                    PROMPT VERSION
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["v1", "v2", "v3"] as PromptVersion[]).map((ver) => {
+                      const active = promptVersion === ver;
+                      return (
+                        <button
+                          key={ver}
+                          type="button"
+                          onClick={() => setPromptVersion(ver)}
+                          className={`desert-mono rounded-[2px] border py-2 transition-colors duration-200 ${
+                            active
+                              ? "border-[#C64A32] bg-[#C64A32] text-[#F5EDE2]"
+                              : "border-[#F5EDE2]/[0.14] bg-[#0B2030] text-[#F5EDE2]/60 hover:border-[#E2705A] hover:text-[#F5EDE2]"
+                          }`}
+                        >
+                          {ver}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Missing GEMINI_API_KEY Banner */}
+        {geminiConfigured === false && (
+          <div className="mb-6 flex flex-col items-start justify-between gap-4 rounded-[2px] border border-[#E2705A]/45 bg-[#07141F] p-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E2705A]" />
               <div>
-                <p className="font-brand text-sm font-semibold text-white">
-                  GEMINI_API_KEY Required for Layer-2 Synthesis
+                <p className="desert-mono text-[#E2705A]">
+                  GEMINI_API_KEY REQUIRED FOR LAYER-2 SYNTHESIS
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-300">
-                  Layer-1 vector retrieval (<code className="text-white">all-MiniLM-L6-v2</code>) and the{" "}
-                  <code className="text-white">{threshold.toFixed(2)}</code> relevance gate are active. Add{" "}
-                  <code className="rounded bg-white/10 px-1.5 py-0.5 text-white">
-                    GEMINI_API_KEY
-                  </code>{" "}
-                  to <code className="text-white">.env.local</code> or Vercel Environment Variables to enable Gemini responses.
+                <p className="font-desert-body mt-1 text-[15px] text-[#F5EDE2]/75">
+                  Add <code className="text-[#F5EDE2]">GEMINI_API_KEY</code> to{" "}
+                  <code className="text-[#F5EDE2]">.env.local</code> or Vercel
+                  Environment Variables to enable live synthesis.
                 </p>
               </div>
             </div>
-            <span className="eyebrow-display shrink-0 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-amber-300">
-              Layer 1 Active
-            </span>
           </div>
         )}
 
-        {/* Ambient Outer Glow behind the Live Concierge Chat Frame */}
-        <FadeInUp delay={0.1} className="relative">
-          <div
-            className="ambient-outer-glow pointer-events-none absolute -inset-4 z-0 rounded-3xl"
-            aria-hidden="true"
-          />
+        {/* Main Chat Container: Deepest Stage #07141F + hairline Cream divider */}
+        <FadeInUp delay={0.06}>
+          <div className="rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F]">
+            {/* Telemetry Header Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5EDE2]/[0.14] px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] text-[#E2705A]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                </div>
+                <div>
+                  <p className="font-desert-display text-sm text-[#F5EDE2]">
+                    AURELIA GRAND CONCIERGE DESK
+                  </p>
+                  <p className="desert-mono mt-0.5 text-[#F5EDE2]/55">
+                    {PROMPT_VERSIONS[promptVersion].label} · TOP-{topK} · GATE ≥{" "}
+                    {threshold.toFixed(2)}
+                  </p>
+                </div>
+              </div>
 
-          <div className="relative z-10">
-            {/* Full-Width Chat Window (Strong Glassmorphism) */}
-            <div className="glass-strong flex min-h-[600px] flex-col justify-between rounded-3xl p-6 sm:p-8">
-              {/* Top Telemetry Header */}
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6366f1]/20 text-indigo-300 ring-1 ring-[#6366f1]/40">
-                    <Sparkles className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="font-brand text-sm font-semibold tracking-tight text-white">
-                      Aurelia Grand Concierge Desk
-                    </p>
-                    <p className="font-brand text-xs text-slate-400">
-                      {PROMPT_VERSIONS[promptVersion].label} · Top-{topK} · Gate
-                      ≥ {threshold.toFixed(2)}
-                    </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {lastTurn && (
+                  <>
+                    <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] px-2.5 py-1 text-[#F5EDE2]/75">
+                      <Database className="h-3 w-3 text-[#E2705A]" />
+                      SIM {lastTurn.response.maxScore.toFixed(3)}
+                    </span>
+                    <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] px-2.5 py-1 text-[#E2705A]">
+                      <Clock className="h-3 w-3" />
+                      {lastTurn.response.latencyMs} MS
+                    </span>
+                  </>
+                )}
+                {(turns.length > 0 || failedRequest) && (
+                  <button
+                    type="button"
+                    onClick={handleClearChat}
+                    className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] px-2.5 py-1 text-[#F5EDE2]/55 transition-colors hover:border-[#C64A32] hover:text-[#F5EDE2]"
+                  >
+                    RESET
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Conversation Feed */}
+            <div
+              ref={feedRef}
+              className="max-h-[470px] min-h-[360px] space-y-5 overflow-y-auto bg-[#07141F] p-5 sm:p-6"
+            >
+              {turns.length === 0 && !loading && !failedRequest && (
+                <div className="py-3">
+                  <span className="desert-mono text-[#E2705A]">
+                    24/7 DIGITAL CONCIERGE · READY
+                  </span>
+                  <h3 className="font-desert-display mt-2 text-2xl text-[#F5EDE2] sm:text-3xl">
+                    HOW MAY WE{" "}
+                    <span className="desert-flourish text-[#E2705A]">
+                      assist
+                    </span>{" "}
+                    YOUR STAY?
+                  </h3>
+                  <p className="font-desert-body mt-2 max-w-2xl text-[15px] text-[#F5EDE2]/65">
+                    Select a starter inquiry below or ask naturally—casual
+                    questions, typos, and multi-turn follow-ups resolve
+                    seamlessly.
+                  </p>
+
+                  <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {STARTER_PILLS.map((pill) => (
+                      <button
+                        key={pill.label}
+                        type="button"
+                        disabled={loading}
+                        onClick={() => submitQuery(pill.label)}
+                        className="group flex flex-col items-start justify-between rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] p-4 text-left transition-colors duration-200 hover:border-[#C64A32] hover:bg-[#0B2030]/80 disabled:pointer-events-none disabled:opacity-45"
+                      >
+                        <span className="desert-mono text-[#E2705A] group-hover:text-[#F5EDE2]">
+                          {pill.tag}
+                        </span>
+                        <span className="font-desert-body mt-1.5 text-[15px] text-[#F5EDE2]">
+                          “{pill.label}”
+                        </span>
+                      </button>
+                    ))}
                   </div>
                 </div>
+              )}
 
-                <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                  {lastTurn && (
-                    <>
-                      <span className="glass-soft font-brand inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-slate-300">
-                        <Database className="h-3 w-3 text-[#6366f1]" />
-                        max sim:{" "}
-                        <strong className="text-white">
-                          {lastTurn.response.maxScore.toFixed(3)}
-                        </strong>
-                      </span>
-                      <span className="glass-soft font-brand inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-slate-300">
-                        <Clock className="h-3 w-3 text-indigo-300" />
-                        <strong className="text-white">
-                          {lastTurn.response.latencyMs} ms
-                        </strong>
-                      </span>
-                    </>
-                  )}
-                  {(turns.length > 0 || failedRequest) && (
+              {turns.map((turn) => {
+                const { response } = turn;
+                const isDeclined = response.status === "declined";
+                const isError = response.status === "error";
+                const isExpanded = Boolean(expandedSources[turn.id]);
+
+                return (
+                  <motion.div
+                    key={turn.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="space-y-3"
+                  >
+                    {/* User Bubble (#C64A32 Coral + #F5EDE2 Cream text) */}
+                    <div className="flex justify-end">
+                      <div className="font-desert-body max-w-[85%] rounded-[2px] bg-[#C64A32] px-4 py-3 text-[15px] text-[#F5EDE2]">
+                        {turn.query}
+                      </div>
+                    </div>
+
+                    {/* Assistant Block (#0B2030 Deep Navy + hairline border) */}
+                    <div className="rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] p-4 sm:p-5">
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#F5EDE2]/[0.14] pb-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {isDeclined ? (
+                            <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#E2705A]/60 bg-[#07141F] px-2.5 py-1 text-[#E2705A]">
+                              <ShieldAlert className="h-3 w-3" />
+                              {response.declinedReason === "scope_firewall"
+                                ? "GUARDRAIL · SCOPE BLOCKED"
+                                : "DECLINED · FRONT DESK HANDOFF"}
+                            </span>
+                          ) : isError ? (
+                            <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#E2705A]/60 bg-[#07141F] px-2.5 py-1 text-[#E2705A]">
+                              <AlertTriangle className="h-3 w-3" />
+                              NOTICE
+                            </span>
+                          ) : response.isClarification ? (
+                            <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-2.5 py-1 text-[#F5EDE2]">
+                              <Sparkles className="h-3 w-3 text-[#E2705A]" />
+                              CONCIERGE · CLARIFY
+                            </span>
+                          ) : response.isGreeting ? (
+                            <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-2.5 py-1 text-[#F5EDE2]">
+                              <Sparkles className="h-3 w-3 text-[#E2705A]" />
+                              {response.intentType === "capabilities"
+                                ? "CONCIERGE · CAPABILITIES"
+                                : "CONCIERGE · GREETING"}
+                            </span>
+                          ) : (
+                            <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] bg-[#C64A32] px-2.5 py-1 text-[#F5EDE2]">
+                              <ShieldCheck className="h-3 w-3" />
+                              GROUNDED · RAG ({response.promptVersion})
+                            </span>
+                          )}
+
+                          {!isDeclined &&
+                            !isError &&
+                            !response.isGreeting &&
+                            !response.isClarification &&
+                            response.normalizedQuery && (
+                              <span className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-2.5 py-1 text-[#F5EDE2]/70">
+                                NORMALIZED → “{response.normalizedQuery}”
+                              </span>
+                            )}
+                        </div>
+
+                        <div className="desert-mono flex items-center gap-2 text-[#F5EDE2]/55">
+                          <span>RETRIEVAL {response.retrievalMs}MS</span>
+                          {response.generationMs > 0 && (
+                            <span>· LLM {response.generationMs}MS</span>
+                          )}
+                          <span className="rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-2 py-0.5 text-[#E2705A]">
+                            {response.latencyMs} MS
+                          </span>
+                        </div>
+                      </div>
+
+                      {isError ? (
+                        <p className="font-desert-body text-[15px] text-[#E2705A]">
+                          {response.errorMessage}
+                        </p>
+                      ) : (
+                        <p className="font-desert-body text-[15px] whitespace-pre-wrap text-[#F5EDE2] sm:text-[16px]">
+                          {formatConciergeDisplayText(response.answer)}
+                        </p>
+                      )}
+
+                      {isDeclined && (
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-4 py-2.5">
+                          <div className="flex items-center gap-2">
+                            <PhoneCall className="h-3.5 w-3.5 text-[#E2705A]" />
+                            <span className="desert-mono text-[#F5EDE2]">
+                              DIAL 0 · FRONT DESK
+                            </span>
+                          </div>
+                          <span className="desert-mono text-[#F5EDE2]/55">
+                            {response.declinedReason === "scope_firewall"
+                              ? "BLOCKED BY 3-LAYER SCOPE FIREWALL"
+                              : "BLOCKED BY RELEVANCE GATE"}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Collapsible Sources & Similarity Scores Drawer */}
+                      {response.sources && response.sources.length > 0 && (
+                        <div className="mt-4 border-t border-[#F5EDE2]/[0.14] pt-3">
+                          <button
+                            type="button"
+                            onClick={() => toggleSources(turn.id)}
+                            className="desert-mono flex w-full items-center justify-between rounded-[2px] px-2 py-1.5 text-left text-[#F5EDE2]/55 transition-colors hover:text-[#E2705A]"
+                          >
+                            <span>
+                              SOURCES & SIMILARITY SCORES (
+                              {response.sources.length})
+                            </span>
+                            {isExpanded ? (
+                              <ChevronUp className="h-4 w-4" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4" />
+                            )}
+                          </button>
+
+                          <AnimatePresence initial={false}>
+                            {isExpanded && (
+                              <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: "auto" }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{ duration: 0.25 }}
+                                className="overflow-hidden"
+                              >
+                                <div className="mt-3 divide-y divide-[#F5EDE2]/[0.14] rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F]">
+                                  {response.sources.map((src, idx) => (
+                                    <div
+                                      key={`${src.id}-${idx}`}
+                                      className="p-3.5"
+                                    >
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="desert-mono text-[#F5EDE2]">
+                                          [{src.file}, {src.section}]
+                                        </span>
+                                        <span className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] px-2 py-0.5 text-[#E2705A]">
+                                          SCORE = {src.score.toFixed(4)}
+                                        </span>
+                                      </div>
+                                      <p className="font-desert-body mt-2 text-xs text-[#F5EDE2]/65">
+                                        {src.content}
+                                      </p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+
+              {/* Loading State */}
+              {loading && (
+                <div className="rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] p-5">
+                  <span className="desert-mono text-[#E2705A]">
+                    CONSULTING AURELIA GRAND DOSSIERS
+                    <span className="desert-cursor" aria-hidden="true" />
+                  </span>
+                  <div className="mt-3 space-y-2">
+                    <div className="desert-loading-bar h-2 w-3/4" />
+                    <div className="desert-loading-bar h-2 w-11/12" />
+                    <div className="desert-loading-bar h-2 w-1/2" />
+                  </div>
+                </div>
+              )}
+
+              {/* Graceful Error Card with Retry */}
+              {failedRequest && !loading && (
+                <div className="rounded-[2px] border border-[#E2705A]/50 bg-[#0B2030] p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E2705A]" />
+                      <div>
+                        <p className="desert-mono text-[#E2705A]">
+                          TEMPORARY CONNECTION NOTICE
+                        </p>
+                        <p className="font-desert-body mt-1 text-[15px] text-[#F5EDE2]/85">
+                          {failedRequest.message}
+                        </p>
+                      </div>
+                    </div>
                     <button
                       type="button"
-                      onClick={handleClearChat}
-                      className="glass-soft font-brand inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-slate-300 transition-colors hover:border-white/25 hover:text-white"
+                      onClick={() => submitQuery(failedRequest.query, false)}
+                      className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] bg-[#C64A32] px-4 py-2 text-[#F5EDE2] transition-colors hover:bg-[#A83D28]"
                     >
-                      <Trash2 className="h-3 w-3" />
-                      Clear Chat
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      RETRY
                     </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Conversation Feed / Empty State */}
-              <div
-                ref={feedRef}
-                className="max-h-[460px] flex-1 space-y-6 overflow-y-auto pr-1"
-              >
-                {turns.length === 0 && !loading && !failedRequest && (
-                  <div className="flex h-full flex-col justify-center py-6">
-                    <span className="eyebrow-display text-indigo-400">
-                      24/7 Digital Concierge · Ready
-                    </span>
-                    <h3 className="font-editorial mt-3 text-2xl font-medium text-white sm:text-3xl">
-                      How may we assist your stay at Hotel Aurelia Grand?
-                    </h3>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                      Choose a curated guest prompt below or ask naturally—even
-                      with greetings or shorthand—about dining, pool hours, spa
-                      treatments, transfers, or hotel policies.
-                    </p>
-
-                    <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {STARTER_PILLS.map((pill) => (
-                        <button
-                          key={pill.label}
-                          type="button"
-                          disabled={loading}
-                          onClick={() => submitQuery(pill.label)}
-                          className="glass-soft group flex flex-col items-start justify-between rounded-2xl p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#6366f1]/60 hover:bg-white/10 hover:shadow-lg hover:shadow-[#6366f1]/10 disabled:pointer-events-none disabled:opacity-50"
-                        >
-                          <span className="eyebrow-display text-[10px] text-indigo-300">
-                            {pill.tag}
-                          </span>
-                          <span className="mt-1.5 text-sm font-medium text-slate-100 group-hover:text-white">
-                            “{pill.label}”
-                          </span>
-                        </button>
-                      ))}
-                    </div>
                   </div>
-                )}
-
-                {turns.map((turn) => {
-                  const { response } = turn;
-                  const isDeclined = response.status === "declined";
-                  const isError = response.status === "error";
-
-                  return (
-                    <motion.div
-                      key={turn.id}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.35, ease: "easeOut" }}
-                      className="space-y-4"
-                    >
-                      {/* User Bubble */}
-                      <div className="flex justify-end">
-                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#6366f1] px-5 py-3 text-sm font-medium text-white shadow-md shadow-[#6366f1]/20">
-                          {turn.query}
-                        </div>
-                      </div>
-
-                      {/* Concierge Response Card */}
-                      <div
-                        className={`glass-soft rounded-2xl p-5 sm:p-6 ${
-                          isDeclined
-                            ? "border-rose-400/30"
-                            : isError
-                              ? "border-amber-400/35"
-                              : "border-white/10"
-                        }`}
-                      >
-                        {/* Badges & Latency */}
-                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            {isDeclined ? (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-rose-400/30 bg-rose-500/15 px-3 py-1 text-[11px] font-semibold tracking-tight text-rose-300">
-                                <ShieldAlert className="h-3 w-3" />
-                                {response.declinedReason === "scope_firewall"
-                                  ? "GUARDRAIL · SCOPE BLOCKED"
-                                  : "DECLINED · FRONT DESK HANDOFF"}
-                              </span>
-                            ) : isError ? (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[11px] font-semibold tracking-tight text-amber-300">
-                                <AlertTriangle className="h-3 w-3" />
-                                NOTICE
-                              </span>
-                            ) : response.isClarification ? (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-[#6366f1]/40 bg-[#6366f1]/20 px-3 py-1 text-[11px] font-semibold tracking-tight text-indigo-200">
-                                <Sparkles className="h-3 w-3" />
-                                CONCIERGE · CLARIFY
-                              </span>
-                            ) : response.isGreeting ? (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-[#6366f1]/40 bg-[#6366f1]/20 px-3 py-1 text-[11px] font-semibold tracking-tight text-indigo-200">
-                                <Sparkles className="h-3 w-3" />
-                                {response.intentType === "capabilities"
-                                  ? "CONCIERGE · CAPABILITIES"
-                                  : "CONCIERGE · GREETING"}
-                              </span>
-                            ) : (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold tracking-tight text-emerald-300">
-                                <ShieldCheck className="h-3 w-3" />
-                                GROUNDED · RAG ({response.promptVersion})
-                              </span>
-                            )}
-
-                            {!isDeclined &&
-                              !isError &&
-                              !response.isGreeting &&
-                              !response.isClarification &&
-                              response.normalizedQuery && (
-                                <span className="font-brand rounded-full border border-indigo-400/30 bg-[#6366f1]/15 px-2.5 py-1 text-[11px] font-medium text-indigo-200">
-                                  Normalized → “{response.normalizedQuery}”
-                                </span>
-                              )}
-
-                            {response.declinedReason === "relevance_gate" && (
-                              <span className="font-brand rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300">
-                                Gate: {response.maxScore.toFixed(3)} &lt;{" "}
-                                {response.threshold.toFixed(2)}
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="font-brand flex items-center gap-2 text-[11px] text-slate-400">
-                            <span>Retrieval {response.retrievalMs}ms</span>
-                            {response.generationMs > 0 && (
-                              <span>· LLM {response.generationMs}ms</span>
-                            )}
-                            <span className="rounded-md bg-white/10 px-2 py-0.5 font-semibold text-white">
-                              {response.latencyMs} ms
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Response Text */}
-                        {isError ? (
-                          <p className="text-sm leading-relaxed text-amber-200">
-                            {response.errorMessage}
-                          </p>
-                        ) : (
-                          <p className="text-base leading-relaxed whitespace-pre-wrap text-slate-100">
-                            {formatConciergeDisplayText(response.answer)}
-                          </p>
-                        )}
-
-                        {/* Dial 0 Front Desk Indicator */}
-                        {isDeclined && (
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-3">
-                            <div className="flex items-center gap-2.5">
-                              <PhoneCall className="h-4 w-4 text-rose-300" />
-                              <span className="font-brand text-xs font-semibold tracking-wide text-white uppercase">
-                                Dial 0 · Front Desk
-                              </span>
-                            </div>
-                            <span className="text-xs text-slate-300">
-                              {response.declinedReason === "scope_firewall"
-                                ? "Off-topic / prompt-injection task blocked by Scope Firewall"
-                                : response.declinedReason === "relevance_gate"
-                                  ? "Blocked prior to LLM synthesis — zero hallucination guarantee"
-                                  : "Strict context boundary enforced"}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  );
-                })}
-
-                {/* Active Loading State */}
-                {loading && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="glass-soft rounded-2xl p-6"
-                  >
-                    <div className="mb-3 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-[#6366f1]" />
-                      <span className="font-brand text-xs font-medium text-indigo-200">
-                        Consulting Aurelia Grand dossiers
-                        <span className="typing-cursor" aria-hidden="true" />
-                      </span>
-                    </div>
-                    <div className="space-y-2.5">
-                      <div className="shimmer-dark h-3 w-3/4 rounded-full" />
-                      <div className="shimmer-dark h-3 w-11/12 rounded-full" />
-                      <div className="shimmer-dark h-3 w-1/2 rounded-full" />
-                    </div>
-                  </motion.div>
-                )}
-
-                {failedRequest && !loading && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="glass-soft rounded-2xl border-amber-400/35 p-5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div className="flex items-start gap-3">
-                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
-                          <AlertTriangle className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <p className="font-brand text-xs font-semibold tracking-wide text-amber-200 uppercase">
-                            Temporary Connection Notice
-                          </p>
-                          <p className="mt-1 text-sm leading-relaxed text-slate-200">
-                            {failedRequest.message}
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => submitQuery(failedRequest.query, false)}
-                        className="font-brand inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#6366f1] px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-[#4f46e5]"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Retry
-                      </button>
-                    </div>
-                    <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-xs text-slate-300">
-                      <PhoneCall className="h-3.5 w-3.5 text-indigo-300" />
-                      <span className="font-brand font-semibold text-white uppercase">
-                        Dial 0 · Front Desk
-                      </span>
-                      <span>for immediate 24/7 live assistance.</span>
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-
-              {/* Input Bar (Enter to send, Shift+Enter for new line, 500-char limit) */}
-              <form
-                onSubmit={handleSubmit}
-                className="mt-6 border-t border-white/10 pt-5"
-              >
-                <div className="flex items-end gap-3">
-                  <textarea
-                    rows={1}
-                    maxLength={500}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder="Ask about check-out, dining hours, spa, pets, airport shuttle, or say hello..."
-                    className="max-h-28 min-h-[48px] w-full resize-none rounded-2xl border border-white/15 bg-[#0f172a]/85 px-5 py-3 text-sm leading-relaxed text-white placeholder-slate-400 outline-none transition-all focus:border-[#6366f1] focus:ring-2 focus:ring-[#6366f1]/50"
-                    disabled={loading}
-                  />
-                  <button
-                    type="submit"
-                    disabled={loading || !input.trim()}
-                    className="font-brand inline-flex h-[48px] shrink-0 items-center gap-2 rounded-full bg-[#6366f1] px-6 text-xs font-semibold text-white shadow-md shadow-[#6366f1]/25 transition-all duration-200 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <span>{loading ? "Thinking" : "Send"}</span>
-                    <Send className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="mt-3 flex items-center gap-2 border-t border-[#F5EDE2]/[0.14] pt-2.5">
+                    <PhoneCall className="h-3.5 w-3.5 text-[#E2705A]" />
+                    <span className="desert-mono text-[#F5EDE2]">
+                      DIAL 0 · FRONT DESK
+                    </span>
+                    <span className="desert-mono text-[#F5EDE2]/55">
+                      FOR IMMEDIATE LIVE ASSISTANCE
+                    </span>
+                  </div>
                 </div>
-                <div className="font-brand mt-2 flex items-center justify-between px-2 text-[11px] text-slate-400">
-                  <span>Enter to send · Shift+Enter for new line</span>
-                  <span
-                    className={
-                      input.length >= 460 ? "text-amber-300" : "text-slate-400"
-                    }
-                  >
-                    {input.length} / 500
-                  </span>
-                </div>
-              </form>
+              )}
             </div>
+
+            {/* Chat Input Bar */}
+            <form
+              onSubmit={handleSubmit}
+              className="border-t border-[#F5EDE2]/[0.14] bg-[#07141F] p-4 sm:px-6"
+            >
+              <div className="flex items-end gap-3">
+                <textarea
+                  rows={1}
+                  maxLength={500}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Ask about check-out, lunch, activities, local attractions, spa, or say hello..."
+                  className="font-desert-body max-h-28 min-h-[46px] w-full resize-none rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#0B2030] px-4 py-2.5 text-[15px] text-[#F5EDE2] placeholder-[#F5EDE2]/35 outline-none transition-colors focus:border-[#E2705A]"
+                  disabled={loading}
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !input.trim()}
+                  className="desert-mono inline-flex h-[46px] shrink-0 items-center gap-2 rounded-[2px] bg-[#C64A32] px-6 text-[#F5EDE2] transition-colors duration-200 hover:bg-[#A83D28] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <span>{loading ? "WORKING" : "SEND"}</span>
+                  <Send className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="desert-mono mt-2.5 flex items-center justify-between text-[#F5EDE2]/55">
+                <span>ENTER TO SEND · SHIFT+ENTER FOR NEW LINE</span>
+                <span
+                  className={
+                    input.length >= 460 ? "text-[#E2705A]" : "text-[#F5EDE2]/55"
+                  }
+                >
+                  {input.length} / 500
+                </span>
+              </div>
+            </form>
           </div>
         </FadeInUp>
       </div>

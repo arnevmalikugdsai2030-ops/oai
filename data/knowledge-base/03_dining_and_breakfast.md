@@ -13,6 +13,15 @@ Breakfast is served daily at **The Veranda Brasserie** on the Lobby Mezzanine fr
 
 Reservations are not required for hotel guests during breakfast hours, though groups of six or more are encouraged to notify the host stand the evening prior by dialing **0**. Guests with reservations including breakfast enjoy full access to both the artisanal buffet and one signature hot dish plus specialty espresso beverages.
 
+## Lunch Dining & Midday Venues
+
+Guests looking to enjoy or order **lunch** at Hotel Aurelia Grand have several culinary options daily:
+
+- **The Veranda Brasserie (Lobby Mezzanine):** Serves a relaxed midday **lunch** menu daily from **11:30 AM to 3:00 PM**, featuring seasonal salads, grilled coastal fish, prime burgers, and handmade pasta.
+- **Solis Poolside Pavilion (Floor 5 Terrace):** Serves Mediterranean **lunch** fare—wood-fired flatbreads, chilled oysters, and market salads—cabanaside or in heated pavilion seating daily from **11:00 AM to 8:00 PM**.
+- **The Aurelia Conservatory (Lobby Level):** Offers artisanal grab-and-go sandwiches, soups, and French patisserie throughout lunchtime (`11:00 AM – 2:00 PM`) before Afternoon Tea (`2:00 PM – 5:00 PM`).
+- **24-Hour In-Room Dining (Room Service):** Guests can order **lunch** directly to their guest room or suite at any time—our dedicated daytime lunch and dinner menu runs **11:30 AM to 11:00 PM** via the bedside tablet or dialing **4400** (or **0**).
+
 ## Signature Restaurants & Lounge Venues
 
 Hotel Aurelia Grand houses four distinct culinary destinations:

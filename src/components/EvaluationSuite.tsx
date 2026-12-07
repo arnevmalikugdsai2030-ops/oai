@@ -10,7 +10,6 @@ import {
   ChevronUp,
   Play,
   ShieldAlert,
-  Sparkles,
   XCircle,
 } from "lucide-react";
 import type {
@@ -104,68 +103,92 @@ export default function EvaluationSuite({
     ? summary.results.filter((r) => !r.overallPass).length
     : 0;
 
+  const countsByCategory = useMemo(() => {
+    const counts: Record<string, number> = {
+      "Direct Fact": 0,
+      "Two-Part": 0,
+      "Paraphrase / Typo": 0,
+      "Out of Scope": 0,
+    };
+    for (const q of initialQueries) {
+      if (counts[q.category] !== undefined) counts[q.category]++;
+    }
+    return counts;
+  }, [initialQueries]);
+
   const kpiCards = [
     {
       label: `Retrieval Hit@${summary?.topK ?? topK}`,
       value: summary ? `${summary.retrievalHitAtK}%` : "—",
       sub: `Target dossier chunk in top ${summary?.topK ?? topK}`,
-      accentClass: "text-indigo-300",
+      coral: true,
     },
     {
       label: "Decline Accuracy",
       value: summary ? `${summary.declineAccuracy}%` : "—",
-      sub: "Gate + refusal precision across 30 queries",
-      accentClass: "text-white",
+      sub: `Gate + refusal across ${initialQueries.length} queries`,
+      coral: false,
     },
     {
       label: "Groundedness",
       value: summary
         ? summary.llmEnabled
           ? `${summary.groundednessRate}%`
-          : "Key Req."
+          : "KEY REQ"
         : "—",
       sub:
         geminiConfigured === false
           ? "Add GEMINI_API_KEY for Layer-2 scoring"
           : "Verified citations & fact alignment",
-      accentClass: "text-emerald-300",
+      coral: true,
     },
     {
       label: "Avg Latency",
-      value: summary ? `${summary.avgLatencyMs} ms` : "—",
+      value: summary ? `${summary.avgLatencyMs} MS` : "—",
       sub: "End-to-end retrieval + synthesis",
-      accentClass: "text-white",
+      coral: false,
+    },
+  ];
+
+  const filterTabs: Array<{ key: FilterTab; label: string }> = [
+    { key: "ALL", label: `All (${initialQueries.length})` },
+    {
+      key: "Direct Fact",
+      label: `Direct Fact (${countsByCategory["Direct Fact"]})`,
+    },
+    { key: "Two-Part", label: `Two-Part (${countsByCategory["Two-Part"]})` },
+    {
+      key: "Paraphrase / Typo",
+      label: `Paraphrase / Typo (${countsByCategory["Paraphrase / Typo"]})`,
+    },
+    {
+      key: "Out of Scope",
+      label: `Out of Scope (${countsByCategory["Out of Scope"]})`,
     },
   ];
 
   return (
     <section
       id="evaluation"
-      className="relative scroll-mt-24 overflow-hidden bg-[#0f172a] py-20 text-white sm:py-28"
+      className="scroll-mt-20 bg-[#F0E5D4] py-14 text-[#33291E] md:py-20"
     >
-      {/* Subtle 1px Architectural Grid + Ambient Glow */}
-      <div className="grid-overlay-dark pointer-events-none absolute inset-0 z-0" />
-      <div
-        className="ambient-outer-glow pointer-events-none absolute top-12 right-0 left-0 z-0 mx-auto h-[420px] max-w-5xl rounded-full"
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Header & Benchmark Trigger */}
-        <FadeInUp className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <FadeInUp className="mb-10 flex flex-col justify-between gap-6 border-b border-[#33291E]/[0.16] pb-8 lg:flex-row lg:items-end">
           <div>
-            <span className="eyebrow-display text-indigo-400">
-              Automated QA & Error Analysis Suite
+            <span className="desert-mono text-[#C64A32]">
+              AUTOMATED QA & ERROR ANALYSIS SUITE
             </span>
-            <h2 className="font-editorial mt-3 text-4xl font-semibold text-white sm:text-5xl">
-              30-Query Evaluation Suite
+            <h2 className="font-desert-display mt-2 text-4xl text-[#33291E] sm:text-6xl">
+              BENCHMARK{" "}
+              <span className="desert-flourish text-[#C64A32]">
+                Evaluation
+              </span>
             </h2>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-              Labelled benchmark across Direct Fact (15), Two-Part (5),
-              Paraphrase / Typo (5), and Out of Scope (5) queries executed live
-              against{" "}
-              <span className="font-brand font-semibold text-indigo-300">
-                Top-{topK} · Gate {threshold.toFixed(2)} · Prompt{" "}
+            <p className="font-desert-body mt-4 max-w-2xl text-[15px] text-[#33291E]/75 sm:text-[16px]">
+              Live {initialQueries.length}-query benchmark executed against{" "}
+              <span className="desert-mono rounded-[2px] bg-[#E6D8C3] px-2 py-0.5 text-[#33291E]">
+                TOP-{topK} · GATE {threshold.toFixed(2)} · PROMPT{" "}
                 {promptVersion}
               </span>
               .
@@ -176,144 +199,129 @@ export default function EvaluationSuite({
             type="button"
             onClick={runBenchmark}
             disabled={running}
-            className="font-brand inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#6366f1] px-8 py-4 text-xs font-semibold tracking-wide text-white uppercase shadow-lg shadow-[#6366f1]/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:ring-offset-2 focus:ring-offset-[#0f172a] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="desert-mono inline-flex shrink-0 items-center justify-center gap-3 rounded-[2px] bg-[#C64A32] px-7 py-4 text-[#F5EDE2] transition-colors duration-200 hover:bg-[#A83D28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             {running ? (
               <>
-                <Activity className="h-4 w-4 animate-spin" />
-                Running 30 Queries...
+                <Activity className="h-3.5 w-3.5 animate-spin" />
+                RUNNING {initialQueries.length} QUERIES...
               </>
             ) : (
               <>
-                <Play className="h-4 w-4 fill-current" />
-                Run 30-Query Benchmark
+                <Play className="h-3.5 w-3.5 fill-current" />
+                RUN EVALUATION BENCHMARK
               </>
             )}
           </button>
         </FadeInUp>
 
-        {/* Staggered KPI Grid (Dark Glassmorphic Cards) */}
+        {/* KPI Cards */}
         <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {kpiCards.map((kpi, idx) => (
-            <FadeInUp key={kpi.label} delay={idx * 0.08}>
-              <div className="glass-strong h-full rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#6366f1]/45">
-                <span className="eyebrow-display text-slate-400">
+            <FadeInUp key={kpi.label} delay={idx * 0.06}>
+              <div className="h-full rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2] p-5 transition-colors duration-200 hover:border-[#C64A32]">
+                <span className="desert-mono block text-[#33291E]/58">
                   {kpi.label}
                 </span>
                 <p
-                  className={`font-brand mt-2 text-3xl font-bold tracking-tight sm:text-4xl ${kpi.accentClass}`}
+                  className={`font-desert-display mt-3 text-3xl sm:text-4xl ${
+                    kpi.coral ? "text-[#C64A32]" : "text-[#33291E]"
+                  }`}
                 >
                   {kpi.value}
                 </p>
-                <p className="mt-1 text-xs text-slate-400">{kpi.sub}</p>
+                <p className="font-desert-body mt-2.5 text-[13px] text-[#33291E]/65">
+                  {kpi.sub}
+                </p>
               </div>
             </FadeInUp>
           ))}
         </div>
 
+        {/* Status Banner */}
         {errorMsg && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-rose-400/35 bg-rose-500/15 p-4 text-sm text-rose-100">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" />
+          <div className="mb-6 flex items-center gap-3 rounded-[2px] border border-[#C64A32] bg-[#C64A32] px-4 py-3 text-sm text-[#F5EDE2]">
+            <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {summary && !summary.llmEnabled && (
-          <div className="glass-soft mb-6 flex items-center gap-3 rounded-2xl border-amber-400/30 p-4 text-xs text-amber-200">
-            <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
-            <span>
-              Benchmark ran in <strong>Layer-1 Retrieval + Gate mode</strong>{" "}
-              because <code className="font-mono text-white">GEMINI_API_KEY</code>{" "}
-              is not set. Retrieval Hit@K and Gate Decline Accuracy reflect live
-              vector measurements.
-            </span>
-          </div>
-        )}
-
         {/* Filter Bar */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: "ALL", label: "All (30)" },
-                { id: "Direct Fact", label: "Direct Fact (15)" },
-                { id: "Two-Part", label: "Two-Part (5)" },
-                { id: "Paraphrase / Typo", label: "Paraphrase / Typo (5)" },
-                { id: "Out of Scope", label: "Out of Scope (5)" },
-              ] as Array<{ id: FilterTab; label: string }>
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveFilter(tab.id)}
-                className={`font-brand rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                  activeFilter === tab.id
-                    ? "border-[#6366f1] bg-[#6366f1] text-white shadow-sm shadow-[#6366f1]/30"
-                    : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {filterTabs.map((tab) => {
+              const isActive = activeFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveFilter(tab.key)}
+                  className={`desert-mono rounded-[2px] border px-3.5 py-2 transition-colors duration-200 ${
+                    isActive
+                      ? "border-[#C64A32] bg-[#C64A32] text-[#F5EDE2]"
+                      : "border-[#33291E]/[0.16] bg-[#F5EDE2] text-[#33291E]/75 hover:border-[#C64A32] hover:text-[#33291E]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
 
             {summary && (
               <button
                 type="button"
                 onClick={() => setActiveFilter("FAILURES")}
-                className={`font-brand rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                className={`desert-mono rounded-[2px] border px-3.5 py-2 transition-colors duration-200 ${
                   activeFilter === "FAILURES"
-                    ? "border-rose-500 bg-rose-500 text-white"
-                    : "border-rose-400/30 bg-rose-500/15 text-rose-300 hover:border-rose-400/60"
+                    ? "border-[#C64A32] bg-[#C64A32] text-[#F5EDE2]"
+                    : "border-[#C64A32]/60 bg-[#F5EDE2] text-[#C64A32] hover:bg-[#C64A32] hover:text-[#F5EDE2]"
                 }`}
               >
-                Failures Only ({failureCount})
+                FAILURES ({failureCount})
               </button>
             )}
           </div>
 
           {summary && (
-            <span className="eyebrow-display text-slate-400">
-              Overall Pass Rate:{" "}
-              <strong className="text-white">
-                {summary.overallPassRate}%
-              </strong>
+            <span className="desert-mono rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2] px-3.5 py-1.5 text-[#C64A32]">
+              OVERALL PASS RATE: {summary.overallPassRate}%
             </span>
           )}
         </div>
 
-        {/* Benchmark Results Table (Dark Glassmorphic Container) */}
-        <FadeInUp delay={0.1}>
-          <div className="glass-strong overflow-hidden rounded-3xl">
+        {/* Benchmark Results Table */}
+        <FadeInUp delay={0.08}>
+          <div className="overflow-hidden rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2]">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-white/10 bg-[#0f172a]/70">
-                    <th className="eyebrow-display px-5 py-4 text-slate-400">
+                  <tr className="border-b border-[#33291E]/[0.16] bg-[#E6D8C3]">
+                    <th className="desert-mono px-5 py-3.5 text-[#33291E]/75">
                       ID
                     </th>
-                    <th className="eyebrow-display px-4 py-4 text-slate-400">
+                    <th className="desert-mono px-4 py-3.5 text-[#33291E]/75">
                       Category
                     </th>
-                    <th className="eyebrow-display px-4 py-4 text-slate-400">
+                    <th className="desert-mono px-4 py-3.5 text-[#33291E]/75">
                       Guest Query
                     </th>
-                    <th className="eyebrow-display px-4 py-4 text-slate-400">
+                    <th className="desert-mono px-4 py-3.5 text-[#33291E]/75">
                       Max Sim
                     </th>
-                    <th className="eyebrow-display px-4 py-4 text-slate-400">
+                    <th className="desert-mono px-4 py-3.5 text-[#33291E]/75">
                       Status
                     </th>
-                    <th className="eyebrow-display px-5 py-4 text-right text-slate-400">
+                    <th className="desert-mono px-5 py-3.5 text-right text-[#33291E]/75">
                       Inspect
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody className="divide-y divide-[#33291E]/[0.16]">
                   {rows.length === 0 ? (
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-6 py-12 text-center text-sm text-slate-400"
+                        className="font-desert-body px-6 py-10 text-center text-sm text-[#33291E]/60"
                       >
                         No queries match the selected filter.
                       </td>
@@ -327,55 +335,55 @@ export default function EvaluationSuite({
                         const q = row.item;
                         return (
                           <React.Fragment key={id}>
-                            <tr className="transition-colors hover:bg-white/[0.04]">
-                              <td className="font-brand px-5 py-4 text-xs font-semibold text-slate-400">
+                            <tr className="transition-colors hover:bg-[#E6D8C3]/50">
+                              <td className="desert-mono px-5 py-3.5 text-[#33291E]/75">
                                 {q.id}
                               </td>
-                              <td className="px-4 py-4">
+                              <td className="px-4 py-3.5">
                                 <span
-                                  className={`font-brand inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                                  className={`desert-mono inline-block rounded-[2px] border px-2.5 py-0.5 ${
                                     q.category === "Out of Scope"
-                                      ? "border-rose-400/30 bg-rose-500/15 text-rose-300"
-                                      : "border-white/10 bg-white/5 text-slate-200"
+                                      ? "border-[#C64A32] bg-[#C64A32] text-[#F5EDE2]"
+                                      : "border-[#33291E]/[0.16] bg-[#F0E5D4] text-[#33291E]"
                                   }`}
                                 >
                                   {q.category}
                                 </span>
                               </td>
-                              <td className="px-4 py-4 text-sm text-slate-100">
+                              <td className="font-desert-body px-4 py-3.5 text-[15px] text-[#33291E]">
                                 {q.query}
                               </td>
-                              <td className="font-brand px-4 py-4 text-xs text-slate-500">
+                              <td className="desert-mono px-4 py-3.5 text-[#33291E]/55">
                                 —
                               </td>
-                              <td className="px-4 py-4">
-                                <span className="font-brand text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-                                  Ready
+                              <td className="px-4 py-3.5">
+                                <span className="desert-mono text-[#33291E]/58">
+                                  READY
                                 </span>
                               </td>
-                              <td className="px-5 py-4 text-right">
+                              <td className="px-5 py-3.5 text-right">
                                 <button
                                   type="button"
                                   onClick={() =>
                                     setExpandedRow(isOpen ? null : id)
                                   }
-                                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 transition-colors hover:text-indigo-300"
+                                  className="inline-flex items-center gap-1 rounded-[2px] border border-[#33291E]/[0.16] bg-[#F0E5D4] p-1.5 text-[#33291E]/75 transition-colors hover:border-[#C64A32] hover:text-[#C64A32]"
                                 >
                                   {isOpen ? (
-                                    <ChevronUp className="h-4 w-4" />
+                                    <ChevronUp className="h-3.5 w-3.5" />
                                   ) : (
-                                    <ChevronDown className="h-4 w-4" />
+                                    <ChevronDown className="h-3.5 w-3.5" />
                                   )}
                                 </button>
                               </td>
                             </tr>
                             {isOpen && (
-                              <tr className="bg-[#0f172a]/70">
+                              <tr className="bg-[#F0E5D4]">
                                 <td colSpan={6} className="px-6 py-4">
-                                  <p className="text-xs leading-relaxed text-slate-300">
-                                    <strong className="font-brand text-indigo-300 uppercase">
-                                      Expected Reference:
-                                    </strong>{" "}
+                                  <p className="font-desert-body text-xs leading-relaxed text-[#33291E]">
+                                    <span className="desert-mono mr-2 text-[#C64A32]">
+                                      EXPECTED REFERENCE:
+                                    </span>
                                     {q.referenceAnswer}
                                   </p>
                                 </td>
@@ -389,66 +397,64 @@ export default function EvaluationSuite({
                       return (
                         <React.Fragment key={id}>
                           <tr
-                            className={`transition-colors hover:bg-white/[0.04] ${
-                              !res.overallPass ? "bg-rose-500/[0.06]" : ""
+                            className={`transition-colors hover:bg-[#E6D8C3]/50 ${
+                              !res.overallPass ? "bg-[#C64A32]/10" : ""
                             }`}
                           >
-                            <td className="font-brand px-5 py-4 text-xs font-semibold text-slate-400">
+                            <td className="desert-mono px-5 py-3.5 text-[#33291E]/75">
                               {res.id}
                             </td>
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-3.5">
                               <span
-                                className={`font-brand inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                                className={`desert-mono inline-block rounded-[2px] border px-2.5 py-0.5 ${
                                   res.category === "Out of Scope"
-                                    ? "border-rose-400/30 bg-rose-500/15 text-rose-300"
-                                    : "border-white/10 bg-white/5 text-slate-200"
+                                    ? "border-[#C64A32] bg-[#C64A32] text-[#F5EDE2]"
+                                    : "border-[#33291E]/[0.16] bg-[#F0E5D4] text-[#33291E]"
                                 }`}
                               >
                                 {res.category}
                               </span>
                             </td>
-                            <td className="max-w-md px-4 py-4 text-sm text-slate-100">
+                            <td className="font-desert-body max-w-md px-4 py-3.5 text-[15px] text-[#33291E]">
                               {res.query}
                             </td>
-                            <td className="font-brand px-4 py-4 text-xs font-semibold">
+                            <td className="desert-mono px-4 py-3.5">
                               <span
                                 className={
                                   res.maxScore >= threshold
-                                    ? "text-indigo-300"
-                                    : "text-rose-300"
+                                    ? "text-[#C64A32]"
+                                    : "text-[#33291E]/55"
                                 }
                               >
                                 {res.maxScore.toFixed(3)}
                               </span>
                             </td>
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-3.5">
                               {res.overallPass ? (
-                                <span className="font-brand inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
-                                  <CheckCircle2 className="h-4 w-4" />
+                                <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#33291E]/[0.16] bg-[#E6D8C3] px-2.5 py-0.5 text-[#33291E]">
+                                  <CheckCircle2 className="h-3 w-3 text-[#C64A32]" />
                                   PASS
                                 </span>
                               ) : (
-                                <span className="font-brand inline-flex items-center gap-1.5 text-xs font-semibold text-rose-300">
-                                  <XCircle className="h-4 w-4" />
+                                <span className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] bg-[#C64A32] px-2.5 py-0.5 text-[#F5EDE2]">
+                                  <XCircle className="h-3 w-3" />
                                   REVIEW
                                 </span>
                               )}
                             </td>
-                            <td className="px-5 py-4 text-right">
+                            <td className="px-5 py-3.5 text-right">
                               <button
                                 type="button"
                                 onClick={() =>
                                   setExpandedRow(isOpen ? null : id)
                                 }
-                                className="font-brand inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition-colors hover:text-indigo-300"
+                                className="desert-mono inline-flex items-center gap-1.5 rounded-[2px] border border-[#33291E]/[0.16] bg-[#F0E5D4] px-2.5 py-1 text-[#33291E]/75 transition-colors hover:border-[#C64A32] hover:text-[#C64A32]"
                               >
-                                <span className="text-[11px]">
-                                  {res.latencyMs}ms
-                                </span>
+                                <span>{res.latencyMs}MS</span>
                                 {isOpen ? (
-                                  <ChevronUp className="h-4 w-4" />
+                                  <ChevronUp className="h-3.5 w-3.5" />
                                 ) : (
-                                  <ChevronDown className="h-4 w-4" />
+                                  <ChevronDown className="h-3.5 w-3.5" />
                                 )}
                               </button>
                             </td>
@@ -456,7 +462,7 @@ export default function EvaluationSuite({
 
                           <AnimatePresence initial={false}>
                             {isOpen && (
-                              <tr className="bg-[#0f172a]/75">
+                              <tr className="bg-[#F0E5D4]">
                                 <td colSpan={6} className="px-6 py-5">
                                   <motion.div
                                     initial={{ opacity: 0, y: -4 }}
@@ -465,82 +471,62 @@ export default function EvaluationSuite({
                                     transition={{ duration: 0.2 }}
                                     className="grid grid-cols-1 gap-4 lg:grid-cols-12"
                                   >
-                                    <div className="space-y-2 lg:col-span-7">
+                                    <div className="space-y-3 lg:col-span-7">
                                       <div className="flex flex-wrap items-center gap-2">
-                                        <span className="eyebrow-display text-indigo-300">
-                                          Pipeline Output ({res.actualStatus})
+                                        <span className="desert-mono text-[#C64A32]">
+                                          PIPELINE OUTPUT ({res.actualStatus})
                                         </span>
                                         {res.actualStatus === "declined" && (
-                                          <span className="font-brand inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-rose-300 uppercase">
+                                          <span className="desert-mono inline-flex items-center gap-1 rounded-[2px] bg-[#C64A32] px-2 py-0.5 text-[#F5EDE2]">
                                             <ShieldAlert className="h-3 w-3" />
-                                            Handoff
+                                            HANDOFF
                                           </span>
                                         )}
                                       </div>
-                                      <p className="glass-soft rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-100">
+                                      <p className="font-desert-body rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2] p-4 text-[14px] whitespace-pre-wrap text-[#33291E]">
                                         {res.answer.replace(
                                           /\*\*([^*]+)\*\*/g,
                                           "$1"
                                         )}
                                       </p>
-                                      <div className="font-brand flex flex-wrap gap-4 text-[11px] text-slate-400">
+                                      <div className="desert-mono flex flex-wrap gap-5 text-[#33291E]/65">
                                         <span>
-                                          Retrieval Hit:{" "}
-                                          <strong
-                                            className={
-                                              res.retrievalHit
-                                                ? "text-emerald-300"
-                                                : "text-rose-300"
-                                            }
-                                          >
+                                          RETRIEVAL HIT:{" "}
+                                          <span className="text-[#C64A32]">
                                             {res.retrievalHit ? "YES" : "NO"}
-                                          </strong>
+                                          </span>
                                         </span>
                                         <span>
-                                          Decline/Answer Alignment:{" "}
-                                          <strong
-                                            className={
-                                              res.declineCorrect
-                                                ? "text-emerald-300"
-                                                : "text-rose-300"
-                                            }
-                                          >
+                                          DECLINE ALIGNMENT:{" "}
+                                          <span className="text-[#C64A32]">
                                             {res.declineCorrect ? "YES" : "NO"}
-                                          </strong>
+                                          </span>
                                         </span>
                                         <span>
-                                          Groundedness:{" "}
-                                          <strong
-                                            className={
-                                              res.groundedPass
-                                                ? "text-emerald-300"
-                                                : "text-rose-300"
-                                            }
-                                          >
+                                          GROUNDEDNESS:{" "}
+                                          <span className="text-[#C64A32]">
                                             {res.groundedPass ? "PASS" : "FAIL"}
-                                          </strong>
+                                          </span>
                                         </span>
                                       </div>
                                     </div>
 
                                     <div className="space-y-2 lg:col-span-5">
-                                      <span className="eyebrow-display text-slate-400">
-                                        Top Retrieved Chunks
+                                      <span className="desert-mono block text-[#33291E]/65">
+                                        TOP RETRIEVED CHUNKS
                                       </span>
-                                      <div className="space-y-2">
+                                      <div className="divide-y divide-[#33291E]/[0.16] rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2]">
                                         {res.sources.slice(0, 3).map((s, i) => (
                                           <div
                                             key={`${s.id}-${i}`}
-                                            className="glass-soft rounded-xl p-3 text-xs"
+                                            className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
                                           >
-                                            <div className="font-brand flex items-center justify-between gap-2">
-                                              <span className="font-semibold text-slate-100">
-                                                [{s.file}, {s.section}]
-                                              </span>
-                                              <span className="font-semibold text-indigo-300">
-                                                {s.score.toFixed(4)}
-                                              </span>
-                                            </div>
+                                            <span className="font-desert-body text-[#33291E]">
+                                              [{s.file}, {s.section}]
+                                            </span>
+                                            <span className="desert-mono text-[#C64A32]">
+                                              {s.score.toFixed(4)}
+                                            </span>
                                           </div>
                                         ))}
                                       </div>

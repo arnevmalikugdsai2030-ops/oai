@@ -81,11 +81,11 @@ export async function POST(req: NextRequest) {
     const topK =
       typeof body?.topK === "number" && Number.isFinite(body.topK)
         ? body.topK
-        : 5;
+        : 6;
     const threshold =
       typeof body?.threshold === "number" && Number.isFinite(body.threshold)
         ? body.threshold
-        : 0.28;
+        : 0.22;
     const promptVersion: PromptVersion =
       body?.promptVersion === "v1" ||
       body?.promptVersion === "v2" ||
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
     let llmCallCounter = 0;
     const results = await runWithConcurrency<EvalQuery, EvalQueryResult>(
       queries,
-      5,
+      2,
       async (item) => {
         if (!llmEnabled) {
           const t0 = performance.now();

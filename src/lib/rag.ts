@@ -83,13 +83,133 @@ export function dotProduct(a: number[], b: number[]): number {
   return sum;
 }
 
+const LEXICAL_STOP_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "any",
+  "are",
+  "as",
+  "at",
+  "be",
+  "but",
+  "by",
+  "can",
+  "could",
+  "do",
+  "does",
+  "for",
+  "from",
+  "get",
+  "got",
+  "have",
+  "how",
+  "i",
+  "if",
+  "in",
+  "is",
+  "it",
+  "me",
+  "my",
+  "need",
+  "of",
+  "on",
+  "or",
+  "our",
+  "should",
+  "some",
+  "that",
+  "the",
+  "their",
+  "there",
+  "these",
+  "they",
+  "this",
+  "those",
+  "to",
+  "want",
+  "was",
+  "we",
+  "what",
+  "whats",
+  "when",
+  "where",
+  "which",
+  "who",
+  "why",
+  "will",
+  "with",
+  "would",
+  "you",
+  "your",
+]);
+
+function stemLexical(word: string): string {
+  const w = word.toLowerCase();
+  if (w.length < 5) return w;
+  if (w.endsWith("ings") && w.length > 6) return w.slice(0, -4);
+  if (w.endsWith("ing") && w.length > 5) return w.slice(0, -3);
+  if (w.endsWith("ies") && w.length > 5) return w.slice(0, -3) + "y";
+  if (w.endsWith("es") && w.length > 5) return w.slice(0, -2);
+  if (w.endsWith("ed") && w.length > 5) return w.slice(0, -2);
+  if (w.endsWith("s") && !w.endsWith("ss") && w.length > 4) return w.slice(0, -1);
+  return w;
+}
+
+function tokenizeForLexical(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/[\s-]+/)
+    .filter((w) => w.length >= 3 && !LEXICAL_STOP_WORDS.has(w))
+    .map(stemLexical);
+}
+
 /**
- * Retrieves top-K chunks via genuine Xenova/all-MiniLM-L6-v2 semantic embeddings
- * (mean pooling + L2 normalization) and exact inner product cosine similarity.
+ * Lightweight BM25-style keyword lexical overlap score in [0, 1]
+ * weighting matches in file name (2.0), section heading (2.5), and content (1.0).
+ */
+function computeLexicalScore(
+  queryText: string,
+  chunk: { file: string; section: string; content: string }
+): number {
+  const queryStems = Array.from(new Set(tokenizeForLexical(queryText)));
+  if (queryStems.length === 0) return 0;
+
+  const fileCounts = new Map<string, number>();
+  for (const t of tokenizeForLexical(chunk.file.replace(/^\d+_|\.md$/g, " "))) {
+    fileCounts.set(t, (fileCounts.get(t) ?? 0) + 1);
+  }
+  const sectionCounts = new Map<string, number>();
+  for (const t of tokenizeForLexical(chunk.section)) {
+    sectionCounts.set(t, (sectionCounts.get(t) ?? 0) + 1);
+  }
+  const contentCounts = new Map<string, number>();
+  for (const t of tokenizeForLexical(chunk.content)) {
+    contentCounts.set(t, (contentCounts.get(t) ?? 0) + 1);
+  }
+
+  let totalScore = 0;
+  for (const qStem of queryStems) {
+    const tf =
+      (fileCounts.get(qStem) ?? 0) * 2.0 +
+      (sectionCounts.get(qStem) ?? 0) * 2.5 +
+      (contentCounts.get(qStem) ?? 0) * 1.0;
+    if (tf > 0) {
+      totalScore += tf / (tf + 1.5);
+    }
+  }
+
+  return Math.min(1, totalScore / queryStems.length);
+}
+
+/**
+ * Hybrid retrieval combining Xenova/all-MiniLM-L6-v2 dense cosine similarity (0.75 weight)
+ * with BM25-style keyword lexical overlap against file, section, and content (0.25 weight).
  */
 export async function retrieveTopK(
   query: string,
-  topK: number = 5
+  topK: number = 6
 ): Promise<{
   sources: RetrievedChunk[];
   maxScore: number;
@@ -105,18 +225,44 @@ export async function retrieveTopK(
 
   const queryEmbedding = await embedText(expandedSearchQuery);
 
-  const scored = index.chunks.map((chunk) => ({
-    id: chunk.id,
-    file: chunk.file,
-    section: chunk.section,
-    content: chunk.content,
-    tokenCount: chunk.tokenCount,
-    score: dotProduct(queryEmbedding, chunk.embedding),
-  }));
+  const scored = index.chunks.map((chunk) => {
+    const denseScore = dotProduct(queryEmbedding, chunk.embedding);
+    const lexicalScore = computeLexicalScore(expandedSearchQuery, chunk);
+    const hybridScore = 0.75 * denseScore + 0.25 * lexicalScore;
+    return {
+      id: chunk.id,
+      file: chunk.file,
+      section: chunk.section,
+      content: chunk.content,
+      tokenCount: chunk.tokenCount,
+      score: hybridScore,
+    };
+  });
 
   scored.sort((a, b) => b.score - a.score);
   const clampedK = Math.max(1, Math.min(8, Math.round(topK)));
-  const sources = scored.slice(0, clampedK);
+
+  // Cap at most 3 chunks from a single dossier so broad multi-topic queries span multiple files
+  const sources: RetrievedChunk[] = [];
+  const fileCounts = new Map<string, number>();
+  const overflow: RetrievedChunk[] = [];
+
+  for (const chunk of scored) {
+    if (sources.length >= clampedK) break;
+    const count = fileCounts.get(chunk.file) ?? 0;
+    if (clampedK >= 5 && count >= 3) {
+      overflow.push(chunk);
+      continue;
+    }
+    sources.push(chunk);
+    fileCounts.set(chunk.file, count + 1);
+  }
+
+  for (const chunk of overflow) {
+    if (sources.length >= clampedK) break;
+    sources.push(chunk);
+  }
+
   const maxScore = sources.length > 0 ? sources[0].score : 0;
   const retrievalMs = Math.round(performance.now() - t0);
 
@@ -149,8 +295,8 @@ export async function runConciergeRAG(options: {
   history?: ChatHistoryTurn[];
 }): Promise<ChatResponsePayload> {
   const totalStart = performance.now();
-  const topK = Math.max(1, Math.min(8, options.topK ?? 5));
-  const threshold = Math.max(0, Math.min(1, options.threshold ?? 0.28));
+  const topK = Math.max(1, Math.min(8, options.topK ?? 6));
+  const threshold = Math.max(0, Math.min(1, options.threshold ?? 0.22));
   const promptVersion: PromptVersion = options.promptVersion ?? "v3";
 
   // Layer 0a: Scope Firewall — block prompt injection, coding, homework, or mixed off-topic misuse
@@ -313,18 +459,22 @@ export async function runConciergeRAG(options: {
 
   let responseText = "";
   let lastErr: unknown = null;
-  for (let i = 0; i < modelPool.length; i++) {
-    try {
-      responseText = await invokeModel(modelPool[i]);
-      lastErr = null;
-      break;
-    } catch (err) {
-      lastErr = err;
-      const status = (err as { status?: number })?.status;
-      if (status !== 404 && status !== 429 && status !== 503) {
-        throw err;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    for (let i = 0; i < modelPool.length; i++) {
+      try {
+        responseText = await invokeModel(modelPool[i]);
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        const status = (err as { status?: number })?.status;
+        if (status !== 404 && status !== 429 && status !== 503) {
+          throw err;
+        }
       }
     }
+    if (!lastErr) break;
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
   }
 
   if (lastErr) {
@@ -366,13 +516,21 @@ export async function runConciergeRAG(options: {
 
   const isGenericLLMRefusal =
     !hasHotelCitation &&
-    (lowerAns.includes("i don't have that information") ||
+    (lowerAns.includes("i don't have") ||
+      lowerAns.includes("i do not have") ||
       lowerAns.includes("not in the retrieved context") ||
-      lowerAns.includes("cannot assist with"));
+      lowerAns.includes("cannot assist with") ||
+      lowerAns.includes("unable to assist with") ||
+      (lowerAns.includes("dial 0") && lowerAns.includes("knowledge base")));
 
   if (containsCodeFence) {
     answer = SCOPE_BLOCKED_MESSAGE;
   } else if (isScopeBlockedByLLM && !lowerAns.includes("dial 0")) {
+    answer = HANDOFF_MESSAGE;
+  } else if (
+    isGenericLLMRefusal &&
+    !lowerAns.includes("i don't have that information")
+  ) {
     answer = HANDOFF_MESSAGE;
   }
 

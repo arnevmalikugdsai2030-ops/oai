@@ -54,18 +54,18 @@ const PIPELINE_STAGES = [
   },
   {
     step: "04",
-    title: "Hybrid Cosine Search",
-    metric: "IndexFlatIP + Stemming",
+    title: "Hybrid Search",
+    metric: "0.75 Dense + 0.25 BM25",
     detail:
-      "Normalizes shorthand, typos, and synonyms across all 10 dossiers and computes exact inner product across all unit vectors.",
+      "Expands casual queries and blends exact cosine similarity with weighted keyword overlap across file, section, and content.",
     icon: Database,
   },
   {
     step: "05",
-    title: "0.28 Gate + Gemini",
-    metric: "Two-Layer Grounding",
+    title: "0.22 Gate + Gemini",
+    metric: "Three-Layer Guardrail",
     detail:
-      "Layer 1 declines sub-0.28 queries immediately; Layer 2 synthesizes at temperature 0.1 with [file, section] citations.",
+      "Firewall blocks misuse immediately; Layer 1 filters sub-0.22 queries; Layer 2 cites [file, section] at temperature 0.1.",
     icon: ShieldCheck,
   },
 ];
@@ -108,89 +108,58 @@ export default function ArchitectureKBSection({
     documents.find((d) => d.file === selectedFile) ?? documents[0];
 
   return (
-    <div className="relative bg-[#f1f5f9] text-[#0f172a]">
-      {/* Smooth 120px Atmospheric Bridge: Dark (#0f172a) -> Soft Slate (#f1f5f9) */}
-      <div
-        className="relative z-10 flex h-[120px] items-center justify-center px-6"
-        style={{
-          background: "linear-gradient(to bottom, #0f172a 0%, #f1f5f9 100%)",
-        }}
-      >
-        <FadeInUp className="glass-strong mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-6 rounded-2xl px-6 py-3.5 text-center shadow-lg sm:gap-10">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#6366f1]" />
-            <span className="font-brand text-xs font-semibold text-white">
-              {documents.length} Property Dossiers
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-indigo-300" />
-            <span className="font-brand text-xs font-semibold text-white">
-              {chunkCount} L2-Normalized Vectors
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span className="font-brand text-xs font-semibold text-white">
-              {avgTokens} Avg Tokens / Chunk
-            </span>
-          </div>
-        </FadeInUp>
-      </div>
-
-      {/* 5-Stage Pipeline Architecture (Soft Slate Off-White #f1f5f9) */}
+    <div className="bg-[#F0E5D4] text-[#33291E]">
+      {/* 5-Stage Pipeline Architecture (Light Ground: Sand #F0E5D4) */}
       <section
         id="architecture"
-        className="relative scroll-mt-24 bg-[#f1f5f9] pt-16 pb-20 sm:pt-20 sm:pb-24"
+        className="scroll-mt-20 border-b border-[#33291E]/[0.16] bg-[#F0E5D4] py-14 md:py-20"
       >
-        <div className="grid-overlay-light pointer-events-none absolute inset-0 z-0" />
-
-        <div className="relative z-10 mx-auto max-w-7xl px-6">
-          <FadeInUp className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <FadeInUp className="mb-10 flex flex-col justify-between gap-6 border-b border-[#33291E]/[0.16] pb-8 md:flex-row md:items-end">
             <div>
-              <span className="eyebrow-display text-[#6366f1]">
-                Vercel-Native Serverless RAG
+              <span className="desert-mono text-[#C64A32]">
+                VERCEL-NATIVE SERVERLESS RAG
               </span>
-              <h2 className="font-editorial mt-3 text-4xl font-semibold text-[#0f172a] sm:text-5xl">
-                Architecture & Pipeline
+              <h2 className="font-desert-display mt-2 text-4xl text-[#33291E] sm:text-6xl">
+                RETRIEVAL{" "}
+                <span className="desert-flourish text-[#C64A32]">
+                  Architecture
+                </span>
               </h2>
             </div>
-            <p className="max-w-md text-base leading-relaxed text-[#475569]">
-              Engineered without Python or PyTorch cold-start overhead.
-              Build-time ONNX embeddings paired with deterministic exact
-              inner-product retrieval.
+            <p className="font-desert-body max-w-md text-[15px] text-[#33291E]/75 sm:text-[16px]">
+              Build-time ONNX embeddings paired with deterministic hybrid
+              retrieval and zero Python cold-start overhead.
             </p>
           </FadeInUp>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
             {PIPELINE_STAGES.map((stage, idx) => {
               const Icon = stage.icon;
               return (
-                <FadeInUp key={stage.step} delay={idx * 0.08}>
-                  <div className="group flex h-full flex-col justify-between rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#6366f1]/50 hover:shadow-md hover:shadow-[#6366f1]/10">
+                <FadeInUp key={stage.step} delay={idx * 0.06}>
+                  <div className="group flex h-full flex-col justify-between rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2] p-5 transition-colors duration-200 hover:border-[#C64A32]">
                     <div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-brand text-xs font-bold tracking-wider text-[#6366f1]">
-                          {stage.step}
+                      <div className="flex items-center justify-between border-b border-[#33291E]/[0.16] pb-3">
+                        <span className="desert-mono text-[#C64A32]">
+                          STAGE {stage.step}
                         </span>
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#cbd5e1] bg-[#f1f5f9] text-[#0f172a] transition-colors group-hover:border-[#6366f1]/40 group-hover:bg-[#6366f1]/10 group-hover:text-[#6366f1]">
-                          <Icon className="h-4 w-4" />
-                        </div>
+                        <Icon className="h-4 w-4 text-[#33291E]/55 transition-colors group-hover:text-[#C64A32]" />
                       </div>
-                      <h3 className="font-editorial mt-5 text-lg font-semibold text-[#0f172a]">
+                      <h3 className="font-desert-display mt-4 text-xl text-[#33291E]">
                         {stage.title}
                       </h3>
-                      <p className="font-brand mt-1 text-xs font-medium text-[#6366f1]">
+                      <p className="desert-mono mt-2 text-[#C64A32]">
                         {stage.metric}
                       </p>
-                      <p className="mt-3 text-sm leading-relaxed text-[#475569]">
+                      <p className="font-desert-body mt-3 text-[14px] leading-[1.6] text-[#33291E]/75">
                         {stage.detail}
                       </p>
                     </div>
 
-                    <div className="font-brand mt-6 flex items-center justify-between border-t border-[#cbd5e1] pt-3 text-[11px] font-semibold tracking-wide text-[#475569] uppercase">
-                      <span>Stage {idx + 1} / 5</span>
-                      <ChevronRight className="h-3.5 w-3.5 text-[#64748b] transition-transform group-hover:translate-x-1 group-hover:text-[#6366f1]" />
+                    <div className="desert-mono mt-6 flex items-center justify-between border-t border-[#33291E]/[0.16] pt-3 text-[#33291E]/58">
+                      <span>{idx + 1} / 5</span>
+                      <ChevronRight className="h-3.5 w-3.5 text-[#C64A32] transition-transform duration-200 group-hover:translate-x-1" />
                     </div>
                   </div>
                 </FadeInUp>
@@ -200,47 +169,46 @@ export default function ArchitectureKBSection({
         </div>
       </section>
 
-      {/* Knowledge Base Explorer (Soft Slate Off-White #f1f5f9) */}
+      {/* Knowledge Base Explorer (Alternating Light Surface: Warm Sand #E6D8C3) */}
       <section
         id="knowledge-base"
-        className="relative scroll-mt-24 border-t border-[#cbd5e1]/70 bg-[#f1f5f9] py-20 sm:py-24"
+        className="scroll-mt-20 border-b border-[#33291E]/[0.16] bg-[#E6D8C3] py-14 md:py-20"
       >
-        <div className="grid-overlay-light pointer-events-none absolute inset-0 z-0" />
-
-        <div className="relative z-10 mx-auto max-w-7xl px-6">
-          <FadeInUp className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <FadeInUp className="mb-10 flex flex-col justify-between gap-6 border-b border-[#33291E]/[0.16] pb-8 lg:flex-row lg:items-end">
             <div>
-              <span className="eyebrow-display text-[#6366f1]">
-                Synthetic Property Corpus · Hotel Aurelia Grand
+              <span className="desert-mono text-[#C64A32]">
+                SYNTHETIC PROPERTY CORPUS · HOTEL AURELIA GRAND
               </span>
-              <h2 className="font-editorial mt-3 text-4xl font-semibold text-[#0f172a] sm:text-5xl">
-                Knowledge Base Explorer
+              <h2 className="font-desert-display mt-2 text-4xl text-[#33291E] sm:text-6xl">
+                PROPERTY{" "}
+                <span className="desert-flourish text-[#C64A32]">Dossiers</span>
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <div className="rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] px-5 py-3 shadow-xs">
-                <span className="eyebrow-display block text-[#475569]">
-                  Documents
+            <div className="grid grid-cols-3 divide-x divide-[#33291E]/[0.16] rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2]">
+              <div className="px-5 py-3.5">
+                <span className="desert-mono block text-[#33291E]/58">
+                  DOSSIERS
                 </span>
-                <span className="font-brand mt-1 block text-xl font-bold text-[#0f172a]">
-                  {documents.length} Files
-                </span>
-              </div>
-              <div className="rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] px-5 py-3 shadow-xs">
-                <span className="eyebrow-display block text-[#475569]">
-                  Indexed Chunks
-                </span>
-                <span className="font-brand mt-1 block text-xl font-bold text-[#6366f1]">
-                  {chunkCount} Vectors
+                <span className="font-desert-display mt-1 block text-2xl text-[#33291E]">
+                  {documents.length} FILES
                 </span>
               </div>
-              <div className="rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] px-5 py-3 shadow-xs">
-                <span className="eyebrow-display block text-[#475569]">
-                  Avg Chunk Size
+              <div className="px-5 py-3.5">
+                <span className="desert-mono block text-[#33291E]/58">
+                  VECTORS
                 </span>
-                <span className="font-brand mt-1 block text-xl font-bold text-[#0f172a]">
-                  {avgTokens} Tokens
+                <span className="font-desert-display mt-1 block text-2xl text-[#C64A32]">
+                  {chunkCount}
+                </span>
+              </div>
+              <div className="px-5 py-3.5">
+                <span className="desert-mono block text-[#33291E]/58">
+                  AVG TOKENS
+                </span>
+                <span className="font-desert-display mt-1 block text-2xl text-[#33291E]">
+                  {avgTokens}
                 </span>
               </div>
             </div>
@@ -248,20 +216,20 @@ export default function ArchitectureKBSection({
 
           {/* Interactive Knowledge Base Inspector */}
           <FadeInUp delay={0.08}>
-            <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#cbd5e1] bg-[#f8fafc] shadow-sm lg:grid-cols-12">
-              {/* Document List */}
-              <div className="border-b border-[#cbd5e1] bg-[#f1f5f9]/70 p-4 lg:col-span-5 lg:border-r lg:border-b-0">
-                <div className="mb-3 flex items-center justify-between px-2 pt-1">
-                  <span className="eyebrow-display flex items-center gap-2 text-[#475569]">
-                    <BookOpen className="h-3.5 w-3.5 text-[#6366f1]" />
-                    Property Dossiers
+            <div className="grid grid-cols-1 overflow-hidden rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2] lg:grid-cols-12">
+              {/* Document Selector List */}
+              <div className="border-b border-[#33291E]/[0.16] bg-[#F0E5D4] p-4 lg:col-span-5 lg:border-r lg:border-b-0">
+                <div className="mb-3 flex items-center justify-between border-b border-[#33291E]/[0.16] px-1 pb-2.5">
+                  <span className="desert-mono flex items-center gap-2 text-[#33291E]">
+                    <BookOpen className="h-3.5 w-3.5 text-[#C64A32]" />
+                    PROPERTY DOSSIERS
                   </span>
-                  <span className="font-brand rounded-full border border-[#cbd5e1] bg-[#f8fafc] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#475569] uppercase">
-                    Synthetic Data
+                  <span className="desert-mono text-[#33291E]/58">
+                    SYNTHETIC
                   </span>
                 </div>
 
-                <div className="max-h-[430px] space-y-1.5 overflow-y-auto pr-1">
+                <div className="max-h-[420px] divide-y divide-[#33291E]/[0.12] overflow-y-auto pr-1">
                   {documents.map((doc) => {
                     const isActive = activeDoc?.file === doc.file;
                     return (
@@ -269,26 +237,46 @@ export default function ArchitectureKBSection({
                         key={doc.file}
                         type="button"
                         onClick={() => setSelectedFile(doc.file)}
-                        className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-3 text-left transition-all duration-300 ${
+                        className={`flex w-full items-center justify-between rounded-[2px] px-3.5 py-3 text-left transition-colors duration-200 ${
                           isActive
-                            ? "border-[#6366f1] bg-[#6366f1]/10 text-[#0f172a] shadow-xs"
-                            : "border-transparent bg-transparent text-[#475569] hover:-translate-y-0.5 hover:border-[#cbd5e1] hover:bg-[#f8fafc] hover:text-[#0f172a]"
+                            ? "bg-[#C64A32] text-[#F5EDE2]"
+                            : "bg-transparent text-[#33291E] hover:bg-[#E6D8C3]"
                         }`}
                       >
                         <div className="min-w-0 pr-3">
-                          <p className="font-brand truncate text-xs font-semibold text-[#0f172a]">
+                          <p
+                            className={`truncate text-xs font-medium tracking-wide uppercase ${
+                              isActive ? "text-[#F5EDE2]" : "text-[#33291E]"
+                            }`}
+                          >
                             {doc.file}
                           </p>
-                          <p className="mt-0.5 truncate text-xs text-[#475569]">
+                          <p
+                            className={`font-desert-body mt-0.5 truncate text-xs ${
+                              isActive
+                                ? "text-[#F5EDE2]/80"
+                                : "text-[#33291E]/60"
+                            }`}
+                          >
                             {doc.title.replace("Hotel Aurelia Grand — ", "")}
                           </p>
                         </div>
-                        <div className="font-brand shrink-0 text-right">
-                          <span className="block text-xs font-bold text-[#6366f1]">
-                            {doc.chunkCount} ch
+                        <div className="shrink-0 text-right">
+                          <span
+                            className={`desert-mono block ${
+                              isActive ? "text-[#F5EDE2]" : "text-[#C64A32]"
+                            }`}
+                          >
+                            {doc.chunkCount} CH
                           </span>
-                          <span className="block text-[10px] text-[#475569]">
-                            {doc.totalTokens} tok
+                          <span
+                            className={`desert-mono block ${
+                              isActive
+                                ? "text-[#F5EDE2]/75"
+                                : "text-[#33291E]/58"
+                            }`}
+                          >
+                            {doc.totalTokens} TOK
                           </span>
                         </div>
                       </button>
@@ -298,7 +286,7 @@ export default function ArchitectureKBSection({
               </div>
 
               {/* Document Preview Pane */}
-              <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+              <div className="flex flex-col justify-between bg-[#F5EDE2] p-5 sm:p-7 lg:col-span-7">
                 {activeDoc ? (
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -306,51 +294,42 @@ export default function ArchitectureKBSection({
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.22 }}
+                      transition={{ duration: 0.2 }}
                       className="flex h-full flex-col justify-between"
                     >
                       <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#cbd5e1] pb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#33291E]/[0.16] pb-4">
                           <div>
-                            <span className="eyebrow-display text-[#6366f1]">
+                            <span className="desert-mono text-[#C64A32]">
                               {activeDoc.documentId} · {activeDoc.sectionCount}{" "}
-                              Sections
+                              SECTIONS
                             </span>
-                            <h3 className="font-editorial mt-1 text-xl font-semibold text-[#0f172a]">
+                            <h3 className="font-desert-display mt-1.5 text-2xl text-[#33291E]">
                               {activeDoc.title}
                             </h3>
                           </div>
-                          <span className="font-brand rounded-full border border-[#cbd5e1] bg-[#f1f5f9] px-3 py-1 text-xs font-medium text-[#475569]">
+                          <span className="desert-mono rounded-[2px] border border-[#33291E]/[0.16] bg-[#F0E5D4] px-3 py-1.5 text-[#33291E]">
                             {activeDoc.file}
                           </span>
                         </div>
 
-                        <pre className="mt-5 max-h-[320px] overflow-y-auto rounded-2xl border border-[#cbd5e1] bg-[#f1f5f9] p-5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#334155]">
+                        <pre className="mt-5 max-h-[310px] overflow-y-auto rounded-[2px] border border-[#33291E]/[0.16] bg-[#F0E5D4] p-5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#33291E]">
                           {activeDoc.preview}
                           {activeDoc.preview.length >= 1400 ? "\n\n..." : ""}
                         </pre>
                       </div>
 
-                      <div className="font-brand mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#cbd5e1] pt-4 text-xs text-[#475569]">
+                      <div className="desert-mono mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#33291E]/[0.16] pt-4 text-[#33291E]/58">
                         <span className="inline-flex items-center gap-1.5">
-                          <Filter className="h-3.5 w-3.5 text-[#6366f1]" />
-                          Embeddings:{" "}
-                          <strong className="text-[#0f172a]">
-                            {modelName}
-                          </strong>{" "}
-                          ({dimension}-dim)
+                          <Filter className="h-3.5 w-3.5 text-[#C64A32]" />
+                          EMBEDDINGS: {modelName} ({dimension}-DIM)
                         </span>
-                        <span>
-                          Classification:{" "}
-                          <strong className="text-[#0f172a]">
-                            Synthetic Demo Corpus
-                          </strong>
-                        </span>
+                        <span>CLASSIFICATION: SYNTHETIC DEMO CORPUS</span>
                       </div>
                     </motion.div>
                   </AnimatePresence>
                 ) : (
-                  <div className="py-12 text-center text-sm text-[#475569]">
+                  <div className="py-12 text-center text-sm text-[#33291E]/60">
                     Loading property knowledge base...
                   </div>
                 )}
@@ -358,25 +337,25 @@ export default function ArchitectureKBSection({
             </div>
           </FadeInUp>
 
-          {/* Hospitality Photography Grid */}
-          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Warm Desert Photographic Showcase */}
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {GALLERY_IMAGES.map((img, idx) => (
-              <FadeInUp key={img.title} delay={idx * 0.08}>
-                <div className="group overflow-hidden rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#6366f1]/45 hover:shadow-md hover:shadow-[#6366f1]/10">
-                  <div className="aspect-[4/3] w-full overflow-hidden">
+              <FadeInUp key={img.title} delay={idx * 0.06}>
+                <div className="group overflow-hidden rounded-[2px] border border-[#33291E]/[0.16] bg-[#F5EDE2] p-2 transition-colors duration-200 hover:border-[#C64A32]">
+                  <div className="aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#33291E]/[0.16]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={img.url}
                       alt={img.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="desert-photo h-full w-full object-cover"
                       loading="lazy"
                     />
                   </div>
-                  <div className="p-4">
-                    <p className="font-editorial text-base font-semibold text-[#0f172a]">
+                  <div className="px-2 pt-3 pb-1.5">
+                    <p className="font-desert-display text-lg text-[#33291E]">
                       {img.title}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                    <p className="font-desert-body mt-1 text-[13px] text-[#33291E]/65">
                       {img.subtitle}
                     </p>
                   </div>
@@ -386,35 +365,6 @@ export default function ArchitectureKBSection({
           </div>
         </div>
       </section>
-
-      {/* Smooth 120px Atmospheric Bridge: Soft Slate (#f1f5f9) -> Dark (#0f172a) */}
-      <div
-        className="relative z-10 flex h-[120px] items-center justify-center px-6"
-        style={{
-          background: "linear-gradient(to bottom, #f1f5f9 0%, #0f172a 100%)",
-        }}
-      >
-        <FadeInUp className="glass-strong mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-6 rounded-2xl px-6 py-3.5 text-center shadow-lg sm:gap-10">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span className="font-brand text-xs font-semibold text-white">
-              15 Direct Fact · 5 Two-Part
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#6366f1]" />
-            <span className="font-brand text-xs font-semibold text-white">
-              5 Paraphrase / Typo
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-rose-400" />
-            <span className="font-brand text-xs font-semibold text-white">
-              5 Out-of-Scope Gate Tests
-            </span>
-          </div>
-        </FadeInUp>
-      </div>
     </div>
   );
 }

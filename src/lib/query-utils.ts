@@ -155,6 +155,27 @@ const EXPLICIT_TOPIC_WORDS = new Set([
   "metro",
   "transit",
   "golf",
+  "sleep",
+  "sleeping",
+  "room",
+  "rooms",
+  "suite",
+  "suites",
+  "bed",
+  "beds",
+  "accommodation",
+  "accommodations",
+  "activities",
+  "activity",
+  "recreation",
+  "experiences",
+  "attraction",
+  "attractions",
+  "sightseeing",
+  "landmarks",
+  "nearby",
+  "hungry",
+  "bored",
   "weather",
   "flight",
   "stock",
@@ -481,6 +502,27 @@ const PROTECTED_COMMON_WORDS = new Set([
   "while",
   "would",
   "your",
+  "sleep",
+  "sleeping",
+  "room",
+  "rooms",
+  "suite",
+  "suites",
+  "beds",
+  "activities",
+  "activity",
+  "recreation",
+  "experiences",
+  "attraction",
+  "attractions",
+  "sightseeing",
+  "landmarks",
+  "nearby",
+  "hungry",
+  "bored",
+  "lunch",
+  "local",
+  "order",
 ]);
 
 function damerauLevenshtein(a: string, b: string): number {
@@ -528,13 +570,63 @@ export function stemToken(word: string): string {
   return w;
 }
 
+const PHRASE_EXPANSIONS: Array<{ pattern: RegExp; expansion: string }> = [
+  {
+    pattern:
+      /(?:where\s+(?:do|can|will|should)\s+i\s+sleep|where\s+to\s+sleep|sleeping\s+arrangements?|what\s+(?:rooms?|suites?|beds?))/i,
+    expansion: "hotel rooms suites accommodations beds check-in",
+  },
+  {
+    pattern:
+      /(?:can\s+i\s+order\s+lunch|order\s+lunch|get\s+lunch|have\s+lunch|i'?m\s+hungry|\blunch\b)/i,
+    expansion: "lunch dining restaurant 24-hour room service menu order food",
+  },
+  {
+    pattern:
+      /(?:fun\s+activities|any\s+activities|what\s+activities|things\s+to\s+do|i'?m\s+bored|on[- ]property\s+activities|recreation)/i,
+    expansion:
+      "hotel activities recreation pool spa fitness experiences local attractions things to do",
+  },
+  {
+    pattern:
+      /(?:local\s+attractions|nearby\s+attractions|sightseeing|what'?s\s+nearby|places\s+to\s+visit|things\s+to\s+see|around\s+the\s+hotel)/i,
+    expansion:
+      "local area guide nearby attractions sightseeing landmarks places to visit",
+  },
+];
+
 const SEMANTIC_EXPANSIONS: Record<string, string> = {
   breakfast: "breakfast dining hours schedule veranda brasserie",
   brunch: "breakfast brunch dining hours veranda brasserie",
   dinner: "dining restaurant l'orangerie hours dress code",
-  lunch: "dining restaurant pavilion hours menu",
-  food: "dining room service menu breakfast restaurant",
-  eat: "dining restaurant room service menu",
+  lunch: "lunch dining restaurant 24-hour room service menu order food",
+  hungry: "lunch dining restaurant 24-hour room service menu order food",
+  food: "dining room service menu breakfast lunch restaurant",
+  eat: "dining restaurant room service menu lunch",
+  sleep: "hotel rooms suites accommodations beds check-in",
+  sleeping: "hotel rooms suites accommodations beds check-in",
+  bed: "hotel rooms suites accommodations beds king twin cribs",
+  beds: "hotel rooms suites accommodations beds king twin cribs",
+  room: "hotel rooms suites accommodations beds check-in",
+  rooms: "hotel rooms suites accommodations beds check-in",
+  suite: "executive suite presidential suite accommodations beds check-in",
+  suites: "executive suite presidential suite accommodations beds check-in",
+  activities:
+    "hotel activities recreation pool spa fitness experiences local attractions things to do",
+  activity:
+    "hotel activities recreation pool spa fitness experiences local attractions things to do",
+  recreation:
+    "hotel activities recreation pool spa fitness experiences local attractions things to do",
+  bored:
+    "hotel activities recreation pool spa fitness experiences local attractions things to do",
+  attractions:
+    "local area guide nearby attractions sightseeing landmarks places to visit",
+  attraction:
+    "local area guide nearby attractions sightseeing landmarks places to visit",
+  sightseeing:
+    "local area guide nearby attractions sightseeing landmarks places to visit",
+  nearby:
+    "local area guide nearby attractions sightseeing landmarks places to visit",
   dog: "pet policy dogs allowed weight limit fee",
   dogs: "pet policy dogs allowed weight limit fee",
   cat: "pet policy cats allowed weight limit fee",
@@ -650,6 +742,11 @@ export function normalizeAndExpandQuery(
   const cleanedQuery = outTokens.join(" ");
 
   const expansionClauses = new Set<string>();
+  for (const { pattern, expansion } of PHRASE_EXPANSIONS) {
+    if (pattern.test(cleanedQuery)) {
+      expansionClauses.add(expansion);
+    }
+  }
   for (const tok of outTokens) {
     const core = tok.toLowerCase().replace(/[^a-z0-9-]/g, "");
     const exp = SEMANTIC_EXPANSIONS[core] || SEMANTIC_EXPANSIONS[stemToken(core)];

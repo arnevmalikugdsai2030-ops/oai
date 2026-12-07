@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { MotionConfig } from "framer-motion";
 import Navbar from "./Navbar";
 import HeroSection from "./HeroSection";
@@ -30,21 +30,24 @@ export default function ConciergePlatformClient({
   dimension,
   evalQueries,
 }: ConciergePlatformClientProps) {
-  const topK = 5;
-  const threshold = 0.28;
-  const promptVersion: PromptVersion = "v3";
+  const [topK, setTopK] = useState(6);
+  const [threshold, setThreshold] = useState(0.22);
+  const [promptVersion, setPromptVersion] = useState<PromptVersion>("v3");
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#0f172a] text-white">
+      <div className="min-h-screen bg-[#0B2030] text-[#F5EDE2]">
         <Navbar geminiConfigured={geminiConfigured} />
         <main>
           <HeroSection />
           <ConciergeStudio
             geminiConfigured={geminiConfigured}
             topK={topK}
+            setTopK={setTopK}
             threshold={threshold}
+            setThreshold={setThreshold}
             promptVersion={promptVersion}
+            setPromptVersion={setPromptVersion}
           />
           <ArchitectureKBSection
             documents={documents}
@@ -62,26 +65,28 @@ export default function ConciergePlatformClient({
           />
         </main>
 
-        <footer className="border-t border-white/10 bg-[#0f172a] py-14 text-white">
-          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center">
+        <footer className="border-t border-[#F5EDE2]/[0.14] bg-[#0B2030] py-12 text-[#F5EDE2]">
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
             <div>
-              <p className="font-brand text-sm font-bold tracking-tight text-white">
-                Hotel Aurelia Grand · Always-On Concierge
+              <p className="font-desert-display text-lg text-[#F5EDE2]">
+                HOTEL{" "}
+                <span className="desert-flourish text-[#E2705A]">Aurelia</span>{" "}
+                GRAND · ALWAYS-ON CONCIERGE
               </p>
-              <p className="mt-1.5 text-xs text-slate-400">
+              <p className="font-desert-body mt-1.5 text-[14px] text-[#F5EDE2]/55">
                 480 Aurelia Promenade · Cultural District · Dial 0 for 24/7
                 Front Desk · Synthetic Hospitality Demo Corpus
               </p>
             </div>
-            <div className="font-brand flex flex-wrap items-center gap-4 text-xs font-medium text-slate-300">
-              <span className="glass-soft rounded-full px-3 py-1">
-                {chunkCount} Vectors
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-3 py-1.5 text-[#F5EDE2]">
+                {chunkCount} VECTORS
               </span>
-              <span className="glass-soft rounded-full px-3 py-1">
+              <span className="desert-mono rounded-[2px] border border-[#F5EDE2]/[0.14] bg-[#07141F] px-3 py-1.5 text-[#F5EDE2]/70">
                 all-MiniLM-L6-v2
               </span>
-              <span className="glass-soft rounded-full px-3 py-1">
-                0.28 Relevance Gate
+              <span className="desert-mono rounded-[2px] bg-[#C64A32] px-3 py-1.5 text-[#F5EDE2]">
+                0.22 HYBRID GATE
               </span>
             </div>
           </div>

@@ -9,6 +9,16 @@ last_updated: 2026-01-15
 
 ## Welcome & Concierge Access
 
+### Rooms, Suites & Sleeping Arrangements
+
+Guests sleep in their assigned private guest room or suite upon completing check-in at the 24-hour Front Desk and receiving an encrypted RFID key card. Hotel Aurelia Grand features **184 acoustic-insulated accommodations** across three distinct tiers:
+
+- **Deluxe Rooms:** Spacious sanctuaries featuring a plush **King bed** or **two Twin beds**, luxury Italian Frette linens, blackout drapery, marble rainfall bath, and quiet city or courtyard views.
+- **Executive Suites:** Separate living parlor and private bedroom with a **King bed**, walk-in dressing closet, dining nook, and optional **Aurelia Club Floor** lounge privileges.
+- **Presidential Suite & Penthouses (Floors 20–23):** Expansive multi-room residences with private landscaped terraces, master **King bedroom**, and panoramic skyline views.
+
+Complimentary **baby cribs** and **hypoallergenic bedding** are available in any room category, and **rollaway extra beds** may be arranged for suites upon request via the Front Desk (dial **0**).
+
 ### Reaching the Front Desk & Hotel Telephone Extensions
 
 To reach the 24-hour Front Desk and Concierge from any in-room telephone, simply dial **0**. Hotel Aurelia Grand is located at 480 Aurelia Promenade in the Cultural District. For direct housekeeping requests, dial **4100**; for Engineering or immediate room maintenance, dial **4200**; for external local or international calls, dial **9** followed by the full number.

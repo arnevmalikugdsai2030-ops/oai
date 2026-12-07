@@ -26,7 +26,9 @@ Guests wishing to schedule breakfast delivery in advance may hang the door-knob 
 - **Lemon Ricotta Hotcakes:** Vermont maple syrup, whipped mascarpone, macerated blackberries — **$28**
 - **Acai & Chia Wellness Bowl:** House-toasted almond granola, banana, toasted coconut, kiwi — **$24**
 
-## All-Day Mains, Salads & Starters (Served 11:30 AM – 11:00 PM)
+## Lunch & All-Day Mains, Salads & Starters (Served 11:30 AM – 11:00 PM)
+
+Guests may order **lunch**, afternoon light fare, or dinner straight to their room or suite via the bedside digital tablet or by dialing **4400** (or **0**). Lunch and daytime dishes are delivered in **25 to 35 minutes**.
 
 **Starters & Salads:**
 - **Heirloom Burrata & Fig:** Aged balsamic, basil oil, charred sourdough — **$25**

@@ -268,5 +268,50 @@
     "expectedSourceFiles": [],
     "expectedKeywords": ["front desk (dial 0)"],
     "referenceAnswer": "I don't have that information. Please contact the front desk (dial 0)."
+  },
+  {
+    "id": "Q31",
+    "category": "Paraphrase / Typo",
+    "query": "where do i sleep",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": [
+      "01_guest_handbook_faq.md",
+      "02_checkin_checkout_policies.md"
+    ],
+    "expectedKeywords": ["Deluxe", "Suite", "Front Desk"],
+    "referenceAnswer": "Guests sleep in their assigned Deluxe Room, Executive Suite, or Presidential Suite upon checking in at the Front Desk (King or Twin bedding, with cribs or rollaways available)."
+  },
+  {
+    "id": "Q32",
+    "category": "Paraphrase / Typo",
+    "query": "can i order lunch",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": [
+      "03_dining_and_breakfast.md",
+      "04_room_service_menu.md"
+    ],
+    "expectedKeywords": ["11:30 AM", "lunch"],
+    "referenceAnswer": "Yes, you can enjoy lunch at The Veranda Brasserie (11:30 AM–3:00 PM), Solis Poolside Pavilion (11:00 AM–8:00 PM), or order via 24-Hour In-Room Dining (daytime menu 11:30 AM–11:00 PM)."
+  },
+  {
+    "id": "Q33",
+    "category": "Paraphrase / Typo",
+    "query": "any fun activities",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": [
+      "05_pool_spa_fitness.md",
+      "10_local_area_guide.md"
+    ],
+    "expectedKeywords": ["pool", "Spa", "Fitness"],
+    "referenceAnswer": "Guests can enjoy the heated Floor 5 infinity pool, Aurelia Spa & thermal circuit, 24/7 Fitness Studio with sunrise yoga, Soraia Rooftop Bar, Afternoon Tea, and Cultural District landmarks nearby."
+  },
+  {
+    "id": "Q34",
+    "category": "Direct Fact",
+    "query": "local attractions",
+    "expectedBehavior": "answer",
+    "expectedSourceFiles": ["10_local_area_guide.md"],
+    "expectedKeywords": ["MoCA", "Botanical", "Symphony"],
+    "referenceAnswer": "Nearby Cultural District attractions include MoCA (4-minute walk), Aurelia Botanical Conservatory & Sculpture Park (2-minute walk), Symphony Hall (6-minute walk), and Promenade Luxury Arcade."
   }
 ]
