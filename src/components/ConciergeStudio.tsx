@@ -452,6 +452,36 @@ export default function ConciergeStudio({
                           </p>
                         )}
 
+                        {/* Retrieved chunks, so anyone can check the answer against its sources */}
+                        {!isDeclined &&
+                          !isError &&
+                          !response.isGreeting &&
+                          !response.isClarification &&
+                          response.sources?.length > 0 && (
+                            <details className="group mt-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
+                              <summary className="font-brand cursor-pointer text-[11px] font-semibold tracking-wide text-slate-300 marker:text-slate-500">
+                                Sources &amp; similarity scores ({response.sources.length})
+                              </summary>
+                              <ol className="mt-2 space-y-1.5">
+                                {response.sources.map((s) => (
+                                  <li
+                                    key={s.id}
+                                    className="flex items-baseline justify-between gap-3 text-xs text-slate-400"
+                                  >
+                                    <span className="min-w-0">
+                                      <span className="text-slate-200">{s.file}</span>
+                                      {" › "}
+                                      {s.section}
+                                    </span>
+                                    <span className="font-brand shrink-0 tabular-nums text-slate-300">
+                                      {s.score.toFixed(3)}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ol>
+                            </details>
+                          )}
+
                         {/* Dial 0 Front Desk Indicator */}
                         {isDeclined && (
                           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-3">
