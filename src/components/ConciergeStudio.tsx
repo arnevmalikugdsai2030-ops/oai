@@ -199,12 +199,13 @@ export default function ConciergeStudio({
               Concierge Studio
             </h2>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-300">
-              Test live guest inquiries, inspect exact cosine similarity
-              scores, and tune the{" "}
+              Ask a guest question and see the answer, its cited sources and
+              their cosine similarity scores. Anything scoring below the{" "}
               <span className="font-brand text-indigo-300">
                 {threshold.toFixed(2)}
               </span>{" "}
-              relevance gate in real time.
+              relevance gate goes to the front desk{" "}
+              <span className="whitespace-nowrap">(dial 0)</span>.
             </p>
           </div>
 

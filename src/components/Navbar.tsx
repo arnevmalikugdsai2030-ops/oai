@@ -16,17 +16,18 @@ const NAV_ITEMS = [
 
 export default function Navbar({ geminiConfigured }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
-  const [activeNav, setActiveNav] = useState<string>("concierge");
+  const [activeNav, setActiveNav] = useState<string>("");
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 16);
 
-      const scrollPos = window.scrollY + 180;
-      let current = "concierge";
+      // getBoundingClientRect, not offsetTop: some sections sit inside positioned
+      // wrappers, so offsetTop is relative to them and lit up the wrong item.
+      let current = "";
       for (const item of NAV_ITEMS) {
         const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollPos) {
+        if (el && el.getBoundingClientRect().top <= 180) {
           current = item.id;
         }
       }
@@ -73,7 +74,7 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
             <span className="font-brand text-sm font-bold tracking-tight text-white">
               Hotel Aurelia Grand
             </span>
-            <span className="eyebrow-display mt-0.5 text-[10px] text-slate-400">
+            <span className="eyebrow-display mt-0.5 hidden text-[10px] text-slate-400 sm:block">
               Always-On Concierge
             </span>
           </div>
@@ -124,9 +125,11 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
 
           <a
             href="#concierge"
-            className="font-brand rounded-full bg-[#6366f1] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:outline-none"
+            aria-label="Launch Concierge"
+            className="font-brand rounded-full bg-[#6366f1] px-4 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition-all duration-200 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:outline-none"
           >
-            Launch Concierge
+            <span className="sm:hidden">Ask</span>
+            <span className="hidden sm:inline">Launch Concierge</span>
           </a>
         </div>
       </div>

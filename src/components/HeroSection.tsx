@@ -1,14 +1,30 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
 
-const CYCLING_QUESTIONS = [
-  "What time is checkout?",
-  "Is the pool open late?",
-  "Can I book an airport shuttle?",
-  "wen is brekfast",
+// Each answer, score and citation is the real top-1 retrieval result for its question
+// (top-5, measured locally on data/vector_index.json, 7 Dec 2026). Re-measure if the KB changes.
+const HERO_EXAMPLES = [
+  {
+    question: "What time is checkout?",
+    answer: ["Standard check-out is ", "12:00 PM (noon)", "; check-in begins at 3:00 PM."],
+    score: 0.593,
+    cite: "02_checkin_checkout_policies.md, Standard Check-In & Check-Out Times",
+  },
+  {
+    question: "Can I book an airport shuttle?",
+    answer: ["Yes: ", "$35 per adult one-way", ", every hour 5:00 AM–11:00 PM. Reserve 4 hours ahead (dial 0)."],
+    score: 0.588,
+    cite: "08_airport_shuttle_transport.md, Scheduled Airport Shuttle Service",
+  },
+  {
+    question: "wen is brekfast",
+    answer: ["Breakfast is at The Veranda Brasserie, ", "6:30–10:30 AM", " on weekdays and until 11:00 AM on weekends."],
+    score: 0.73,
+    cite: "03_dining_and_breakfast.md, Daily Breakfast at The Veranda Brasserie",
+  },
 ];
 
 export default function HeroSection() {
@@ -17,7 +33,7 @@ export default function HeroSection() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    const currentText = CYCLING_QUESTIONS[questionIdx];
+    const currentText = HERO_EXAMPLES[questionIdx].question;
 
     if (!isDeleting && charCount < currentText.length) {
       const t = setTimeout(() => setCharCount((c) => c + 1), 46);
@@ -36,12 +52,13 @@ export default function HeroSection() {
 
     const t = setTimeout(() => {
       setIsDeleting(false);
-      setQuestionIdx((i) => (i + 1) % CYCLING_QUESTIONS.length);
+      setQuestionIdx((i) => (i + 1) % HERO_EXAMPLES.length);
     }, 260);
     return () => clearTimeout(t);
   }, [charCount, isDeleting, questionIdx]);
 
-  const typedPreview = CYCLING_QUESTIONS[questionIdx].slice(0, charCount);
+  const example = HERO_EXAMPLES[questionIdx];
+  const typedPreview = example.question.slice(0, charCount);
 
   return (
     <section className="relative overflow-hidden bg-[#0f172a] pt-32 pb-24 text-white sm:pt-40 sm:pb-32">
@@ -88,7 +105,7 @@ export default function HeroSection() {
               <span className="font-brand shrink-0 rounded-lg bg-[#6366f1]/20 px-2.5 py-1 text-[11px] font-semibold tracking-tight text-indigo-300">
                 GUEST ASKED
               </span>
-              <p className="font-sans text-sm text-slate-100 sm:text-base">
+              <p className="min-w-0 truncate font-sans text-sm text-slate-100 sm:text-base" aria-live="off">
                 “{typedPreview}
                 <span className="typing-cursor" aria-hidden="true" />”
               </p>
@@ -116,10 +133,10 @@ export default function HeroSection() {
             <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-7">
               <div>
                 <p className="font-brand text-2xl font-bold tracking-tight text-white">
-                  100%
+                  25 / 25
                 </p>
                 <p className="mt-0.5 text-xs text-slate-400">
-                  Retrieval Hit@4 Accuracy
+                  Retrieval hit@5 on test set
                 </p>
               </div>
               <div>
@@ -127,7 +144,7 @@ export default function HeroSection() {
                   cos ≥ 0.28
                 </p>
                 <p className="mt-0.5 text-xs text-slate-400">
-                  Zero-Hallucination Gate
+                  Relevance gate
                 </p>
               </div>
               <div>
@@ -170,29 +187,36 @@ export default function HeroSection() {
 
                 {/* Overlay Atmospheric Telemetry Card */}
                 <div className="glass-strong absolute right-4 bottom-4 left-4 rounded-2xl p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <span className="eyebrow-display text-[10px] text-indigo-300">
                       Grounded Response Preview
                     </span>
-                    <span className="font-brand inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    <span className="font-brand inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-emerald-300">
                       <CheckCircle2 className="h-3 w-3" />
-                      cos = 0.552
+                      cos = {example.score.toFixed(3)}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-100">
-                    “Standard check-out at Hotel Aurelia Grand is{" "}
-                    <strong className="font-semibold text-white">
-                      12:00 PM (noon)
-                    </strong>
-                    , with complimentary 48-hour luggage storage at the Bell
-                    Desk.”
-                  </p>
-                  <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-400">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#6366f1]" />
-                    <span className="font-brand">
-                      [02_checkin_checkout_policies.md]
-                    </span>
-                  </div>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={questionIdx}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <p className="mt-2 text-sm leading-relaxed text-slate-100">
+                        “{example.answer[0]}
+                        <strong className="font-semibold text-white">
+                          {example.answer[1]}
+                        </strong>
+                        {example.answer[2]}”
+                      </p>
+                      <div className="mt-3 flex items-start gap-2 text-[11px] text-slate-400">
+                        <ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-[#6366f1]" />
+                        <span className="font-brand">[{example.cite}]</span>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </div>
             </div>
