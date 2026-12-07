@@ -8,10 +8,10 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { id: "concierge", label: "CONCIERGE", href: "#concierge" },
-  { id: "architecture", label: "ARCHITECTURE", href: "#architecture" },
-  { id: "knowledge-base", label: "KNOWLEDGE BASE", href: "#knowledge-base" },
-  { id: "evaluation", label: "EVALUATION", href: "#evaluation" },
+  { id: "concierge", label: "Ask", href: "#concierge" },
+  { id: "architecture", label: "How it works", href: "#architecture" },
+  { id: "knowledge-base", label: "Guides", href: "#knowledge-base" },
+  { id: "evaluation", label: "Test results", href: "#evaluation" },
 ];
 
 export default function Navbar({ geminiConfigured }: NavbarProps) {
@@ -42,14 +42,14 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
     <header
       className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "border-b border-white/10 bg-[#0f172a]/90 py-3.5 backdrop-blur-xl"
+          ? "border-b border-white/10 bg-[#0E2A24]/90 py-3.5 backdrop-blur-xl"
           : "border-b border-transparent bg-transparent py-5"
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
         <a href="#" className="group flex items-center gap-3.5">
           {/* Minimal geometric hotel emblem with 180-degree rotation on hover */}
-          <div className="glass-soft flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 group-hover:border-[#6366f1]/60">
+          <div className="glass-soft flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 group-hover:border-[#C9A45C]/60">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -63,7 +63,7 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
               />
               <path
                 d="M12 7L15.5 12L12 17L8.5 12L12 7Z"
-                stroke="#6366f1"
+                stroke="#C9A45C"
                 strokeWidth="1.5"
               />
               <circle cx="12" cy="12" r="1.25" fill="currentColor" />
@@ -71,11 +71,11 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
           </div>
 
           <div className="flex flex-col">
-            <span className="font-brand text-sm font-bold tracking-tight text-white">
+            <span className="font-editorial text-lg font-semibold text-[#F2F1EC]">
               Hotel Aurelia Grand
             </span>
-            <span className="eyebrow-display mt-0.5 hidden text-[10px] text-slate-400 sm:block">
-              Always-On Concierge
+            <span className="mt-0.5 hidden text-xs text-slate-400 sm:block">
+              Concierge, open all night
             </span>
           </div>
         </a>
@@ -88,7 +88,7 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setActiveNav(item.id)}
-                className={`font-brand relative rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] transition-colors duration-200 ${
+                className={`font-brand relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
                   isActive ? "text-white" : "text-slate-300 hover:text-white"
                 }`}
               >
@@ -100,7 +100,7 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
                       stiffness: 380,
                       damping: 32,
                     }}
-                    className="absolute inset-0 -z-10 rounded-full border border-[#6366f1]/45 bg-[#6366f1]/20"
+                    className="absolute inset-0 -z-10 rounded-full border border-[#C9A45C]/45 bg-[#C9A45C]/20"
                   />
                 )}
                 {item.label}
@@ -109,29 +109,17 @@ export default function Navbar({ geminiConfigured }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <div className="glass-soft hidden items-center gap-2 rounded-full px-3.5 py-1.5 sm:flex">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                geminiConfigured === false
-                  ? "bg-amber-400"
-                  : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"
-              }`}
-            />
-            <span className="font-brand text-[11px] font-medium tracking-tight text-slate-200">
-              {geminiConfigured === false ? "API Key Required" : "RAG Online"}
-            </span>
-          </div>
-
-          <a
-            href="#concierge"
-            aria-label="Launch Concierge"
-            className="font-brand rounded-full bg-[#6366f1] px-4 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition-all duration-200 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:outline-none"
-          >
-            <span className="sm:hidden">Ask</span>
-            <span className="hidden sm:inline">Launch Concierge</span>
-          </a>
-        </div>
+        <a
+          href="#concierge"
+          className="inline-flex items-center gap-2 rounded-full border border-[#C9A45C]/50 px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-[#E8D2A0] transition-colors hover:bg-[#C9A45C]/15"
+          title={geminiConfigured === false ? "Answers are off: GEMINI_API_KEY is missing" : undefined}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${geminiConfigured === false ? "bg-amber-400" : "bg-emerald-400"}`}
+            aria-hidden="true"
+          />
+          Front desk: dial 0
+        </a>
       </div>
     </header>
   );

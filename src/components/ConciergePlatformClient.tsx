@@ -3,7 +3,6 @@
 import React from "react";
 import { MotionConfig } from "framer-motion";
 import Navbar from "./Navbar";
-import HeroSection from "./HeroSection";
 import ConciergeStudio from "./ConciergeStudio";
 import ArchitectureKBSection, {
   type KBDocWithPreview,
@@ -36,10 +35,9 @@ export default function ConciergePlatformClient({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#0f172a] text-white">
+      <div className="min-h-screen bg-[#0E2A24] text-white">
         <Navbar geminiConfigured={geminiConfigured} />
         <main>
-          <HeroSection />
           <ConciergeStudio
             geminiConfigured={geminiConfigured}
             topK={topK}
@@ -62,28 +60,21 @@ export default function ConciergePlatformClient({
           />
         </main>
 
-        <footer className="border-t border-white/10 bg-[#0f172a] py-14 text-white">
+        <footer className="border-t border-white/10 bg-[#0E2A24] py-14 text-white">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center">
             <div>
-              <p className="font-brand text-sm font-bold tracking-tight text-white">
-                Hotel Aurelia Grand · Always-On Concierge
+              <p className="font-editorial text-lg font-semibold text-[#F2F1EC]">
+                Hotel Aurelia Grand
               </p>
-              <p className="mt-1.5 text-xs text-slate-400">
-                480 Aurelia Promenade · Cultural District · Dial 0 for 24/7
-                Front Desk · Synthetic Hospitality Demo Corpus
+              <p className="mt-1.5 max-w-md text-sm text-slate-400">
+                480 Aurelia Promenade, Cultural District. The front desk is
+                staffed around the clock: dial 0. The hotel and its guides are a
+                made-up dataset for this course project.
               </p>
             </div>
-            <div className="font-brand flex flex-wrap items-center gap-4 text-xs font-medium text-slate-300">
-              <span className="glass-soft rounded-full px-3 py-1">
-                {chunkCount} Vectors
-              </span>
-              <span className="glass-soft rounded-full px-3 py-1">
-                all-MiniLM-L6-v2
-              </span>
-              <span className="glass-soft rounded-full px-3 py-1">
-                0.28 Relevance Gate
-              </span>
-            </div>
+            <p className="text-xs text-slate-500 tabular-nums">
+              {chunkCount} passages, all-MiniLM-L6-v2 search, relevance gate {threshold.toFixed(2)}
+            </p>
           </div>
         </footer>
       </div>

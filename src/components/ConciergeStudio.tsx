@@ -4,19 +4,16 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
-  Clock,
-  Database,
+  BookOpen,
+  HelpCircle,
   PhoneCall,
   RotateCcw,
   Send,
   ShieldAlert,
-  ShieldCheck,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { PROMPT_VERSIONS } from "@/lib/prompts";
 import type { ChatResponsePayload, PromptVersion } from "@/lib/types";
-import { FadeInUp } from "./MotionPrimitives";
 
 interface ConciergeStudioProps {
   geminiConfigured: boolean | null;
@@ -31,23 +28,12 @@ interface ChatTurn {
   response: ChatResponsePayload;
 }
 
+// Real guest questions; each shows a different way the concierge answers.
 const STARTER_PILLS = [
-  {
-    label: "What time is checkout?",
-    tag: "Direct Fact",
-  },
-  {
-    label: "Is the pool open late, and do I need a towel?",
-    tag: "Two-Part",
-  },
-  {
-    label: "wen is brekfast",
-    tag: "Typo Resilient",
-  },
-  {
-    label: "What's the weather tomorrow?",
-    tag: "Refusal Gate",
-  },
+  "What time is checkout?",
+  "Is the pool open late, and do I need a towel?",
+  "wen is brekfast",
+  "What's the weather tomorrow?",
 ];
 
 function formatConciergeDisplayText(raw: string): string {
@@ -74,6 +60,7 @@ export default function ConciergeStudio({
     message: string;
   } | null>(null);
   const feedRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (feedRef.current) {
@@ -126,8 +113,8 @@ export default function ConciergeStudio({
           message:
             data?.errorMessage ||
             (res.status === 429
-              ? "The Concierge service is experiencing high demand. Please retry in a few seconds."
-              : "Unable to complete your request right now. Please retry or dial 0 for the Front Desk."),
+              ? "The concierge is busy right now. Try again in a few seconds."
+              : "The request didn't go through. Try again, or dial 0 for the front desk."),
         });
         return;
       }
@@ -137,7 +124,7 @@ export default function ConciergeStudio({
           query: trimmed,
           message:
             data.errorMessage ||
-            "The Concierge encountered a temporary interruption. Please retry or dial 0 for the Front Desk.",
+            "The answer couldn't be generated. Try again, or dial 0 for the front desk.",
         });
         return;
       }
@@ -149,8 +136,8 @@ export default function ConciergeStudio({
       setFailedRequest({
         query: trimmed,
         message: isTimeout
-          ? "The Concierge request timed out. Please retry or dial 0 for immediate Front Desk assistance."
-          : "Network interruption while contacting the Concierge service. Please check your connection and retry.",
+          ? "No reply after 25 seconds. Try again, or dial 0 for the front desk."
+          : "Couldn't reach the concierge. Check your connection and try again.",
       });
     } finally {
       clearTimeout(timeoutId);
@@ -178,434 +165,312 @@ export default function ConciergeStudio({
     }
   }
 
-  const lastTurn = turns[turns.length - 1];
+  const hasConversation = turns.length > 0 || !!failedRequest;
 
   return (
     <section
       id="concierge"
-      className="relative scroll-mt-24 overflow-hidden border-t border-white/10 bg-[#0f172a] py-24 text-white sm:py-32"
+      className="relative bg-[#0E2A24] pt-28 pb-20 text-white sm:pt-36 sm:pb-28"
     >
-      {/* 1px Architectural Grid Overlay */}
-      <div className="grid-overlay-dark pointer-events-none absolute inset-0 z-0" />
+      <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        {/* Left: the welcome, and questions guests can tap */}
+        <div className="lg:pt-4">
+          <motion.h1
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+            className="font-editorial text-[2.75rem] font-semibold text-[#F2F1EC] sm:text-6xl"
+          >
+            Ask the front desk anything, at any hour.
+          </motion.h1>
+          <p className="mt-6 max-w-md text-[1.0625rem] leading-relaxed text-slate-300">
+            Answers come straight from Hotel Aurelia Grand&apos;s own guides,
+            with the page they came from. If the guides don&apos;t cover it,
+            you&apos;ll be passed to a person at the desk: dial 0.
+          </p>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
-        {/* Section Header */}
-        <FadeInUp className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <span className="eyebrow-display text-indigo-400">
-              Live Hospitality Intelligence
-            </span>
-            <h2 className="font-editorial mt-3 text-4xl font-semibold text-white sm:text-5xl">
-              Concierge Studio
-            </h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-300">
-              Ask a guest question and see the answer, its cited sources and
-              their cosine similarity scores. Anything scoring below the{" "}
-              <span className="font-brand text-indigo-300">
-                {threshold.toFixed(2)}
-              </span>{" "}
-              relevance gate goes to the front desk{" "}
-              <span className="whitespace-nowrap">(dial 0)</span>.
-            </p>
-          </div>
+          <p className="eyebrow-display mt-10 text-slate-400">Guests often ask</p>
+          <ul className="mt-4 flex flex-col items-start gap-3.5">
+            {STARTER_PILLS.map((q, i) => (
+              <motion.li
+                key={q}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.25 + i * 0.12, duration: 0.4 }}
+              >
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    // On one-column layouts the chat sits below the questions; bring it into view.
+                    if (window.innerWidth < 1024) panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    submitQuery(q);
+                  }}
+                  className="key-tag"
+                  style={{ "--tilt": i % 2 ? "0.8deg" : "-1deg" } as React.CSSProperties}
+                >
+                  {q}
+                </button>
+              </motion.li>
+            ))}
+          </ul>
+          <p className="mt-5 max-w-sm text-sm text-slate-400">
+            The weather question is outside the guides on purpose: it shows
+            what happens when the concierge doesn&apos;t know.
+          </p>
+        </div>
 
-          <div className="flex items-center gap-3">
-            {(turns.length > 0 || failedRequest) && (
+        {/* Right: the conversation */}
+        <div ref={panelRef} className="scroll-mt-24 glass-strong flex min-h-[560px] flex-col rounded-[1.75rem] p-5 sm:p-7 lg:min-h-[640px]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div>
+              <p className="text-[0.9375rem] font-semibold text-white">
+                Aurelia Grand concierge
+              </p>
+              <p className="text-xs text-slate-400">
+                Usually answers in a couple of seconds
+              </p>
+            </div>
+            {hasConversation && (
               <button
                 type="button"
                 onClick={handleClearChat}
-                className="glass-soft font-brand inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-slate-300 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs text-slate-300 transition-colors hover:border-white/30 hover:text-white"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Clear Chat
+                Start over
               </button>
             )}
           </div>
-        </FadeInUp>
 
-        {/* Missing GEMINI_API_KEY Configuration Banner */}
-        {geminiConfigured === false && (
-          <div className="glass-soft mb-8 flex flex-col items-start justify-between gap-4 rounded-2xl border-amber-400/30 p-5 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3.5">
-              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
-                <AlertTriangle className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="font-brand text-sm font-semibold text-white">
-                  GEMINI_API_KEY Required for Layer-2 Synthesis
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-300">
-                  Layer-1 vector retrieval (<code className="text-white">all-MiniLM-L6-v2</code>) and the{" "}
-                  <code className="text-white">{threshold.toFixed(2)}</code> relevance gate are active. Add{" "}
-                  <code className="rounded bg-white/10 px-1.5 py-0.5 text-white">
-                    GEMINI_API_KEY
-                  </code>{" "}
-                  to <code className="text-white">.env.local</code> or Vercel Environment Variables to enable Gemini responses.
-                </p>
-              </div>
+          {geminiConfigured === false && (
+            <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3.5 text-sm text-amber-100">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <p>
+                Answers are switched off: the site has no{" "}
+                <code className="rounded bg-white/10 px-1">GEMINI_API_KEY</code>.
+                Search over the guides still runs, so you&apos;ll see which page
+                matched.
+              </p>
             </div>
-            <span className="eyebrow-display shrink-0 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-amber-300">
-              Layer 1 Active
-            </span>
-          </div>
-        )}
+          )}
 
-        {/* Ambient Outer Glow behind the Live Concierge Chat Frame */}
-        <FadeInUp delay={0.1} className="relative">
           <div
-            className="ambient-outer-glow pointer-events-none absolute -inset-4 z-0 rounded-3xl"
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10">
-            {/* Full-Width Chat Window (Strong Glassmorphism) */}
-            <div className="glass-strong flex min-h-[600px] flex-col justify-between rounded-3xl p-6 sm:p-8">
-              {/* Top Telemetry Header */}
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6366f1]/20 text-indigo-300 ring-1 ring-[#6366f1]/40">
-                    <Sparkles className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="font-brand text-sm font-semibold tracking-tight text-white">
-                      Aurelia Grand Concierge Desk
-                    </p>
-                    <p className="font-brand text-xs text-slate-400">
-                      {PROMPT_VERSIONS[promptVersion].label} · Top-{topK} · Gate
-                      ≥ {threshold.toFixed(2)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                  {lastTurn && (
-                    <>
-                      <span className="glass-soft font-brand inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-slate-300">
-                        <Database className="h-3 w-3 text-[#6366f1]" />
-                        max sim:{" "}
-                        <strong className="text-white">
-                          {lastTurn.response.maxScore.toFixed(3)}
-                        </strong>
-                      </span>
-                      <span className="glass-soft font-brand inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-slate-300">
-                        <Clock className="h-3 w-3 text-indigo-300" />
-                        <strong className="text-white">
-                          {lastTurn.response.latencyMs} ms
-                        </strong>
-                      </span>
-                    </>
-                  )}
-                  {(turns.length > 0 || failedRequest) && (
-                    <button
-                      type="button"
-                      onClick={handleClearChat}
-                      className="glass-soft font-brand inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-slate-300 transition-colors hover:border-white/25 hover:text-white"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                      Clear Chat
-                    </button>
-                  )}
-                </div>
+            ref={feedRef}
+            aria-live="polite"
+            className="mt-5 max-h-[520px] flex-1 space-y-6 overflow-y-auto pr-1"
+          >
+            {!hasConversation && !loading && (
+              <div className="flex h-full min-h-[300px] flex-col items-center justify-center px-6 text-center">
+                <BookOpen className="h-6 w-6 text-[#C9A45C]" />
+                <p className="font-editorial mt-4 text-2xl text-[#F2F1EC]">
+                  Good evening. How can I help with your stay?
+                </p>
+                <p className="mt-2 max-w-sm text-sm text-slate-400">
+                  Type below, or tap one of the questions guests often ask.
+                  Check-out, dining, the pool, spa, transfers and pets are all
+                  covered.
+                </p>
               </div>
+            )}
 
-              {/* Conversation Feed / Empty State */}
-              <div
-                ref={feedRef}
-                className="max-h-[460px] flex-1 space-y-6 overflow-y-auto pr-1"
-              >
-                {turns.length === 0 && !loading && !failedRequest && (
-                  <div className="flex h-full flex-col justify-center py-6">
-                    <span className="eyebrow-display text-indigo-400">
-                      24/7 Digital Concierge · Ready
-                    </span>
-                    <h3 className="font-editorial mt-3 text-2xl font-medium text-white sm:text-3xl">
-                      How may we assist your stay at Hotel Aurelia Grand?
-                    </h3>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                      Choose a curated guest prompt below or ask naturally—even
-                      with greetings or shorthand—about dining, pool hours, spa
-                      treatments, transfers, or hotel policies.
-                    </p>
+            {turns.map((turn) => {
+              const { response } = turn;
+              const isDeclined = response.status === "declined";
+              const isError = response.status === "error";
+              const isAnswer =
+                !isDeclined &&
+                !isError &&
+                !response.isGreeting &&
+                !response.isClarification;
 
-                    <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {STARTER_PILLS.map((pill) => (
-                        <button
-                          key={pill.label}
-                          type="button"
-                          disabled={loading}
-                          onClick={() => submitQuery(pill.label)}
-                          className="glass-soft group flex flex-col items-start justify-between rounded-2xl p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#6366f1]/60 hover:bg-white/10 hover:shadow-lg hover:shadow-[#6366f1]/10 disabled:pointer-events-none disabled:opacity-50"
-                        >
-                          <span className="eyebrow-display text-[10px] text-indigo-300">
-                            {pill.tag}
-                          </span>
-                          <span className="mt-1.5 text-sm font-medium text-slate-100 group-hover:text-white">
-                            “{pill.label}”
-                          </span>
-                        </button>
-                      ))}
+              return (
+                <motion.div
+                  key={turn.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="space-y-3"
+                >
+                  <div className="flex justify-end">
+                    <div className="max-w-[85%] rounded-2xl rounded-br-md bg-[#C9A45C] px-4 py-2.5 text-[0.9375rem] font-medium text-[#0E2A24]">
+                      {turn.query}
                     </div>
                   </div>
-                )}
 
-                {turns.map((turn) => {
-                  const { response } = turn;
-                  const isDeclined = response.status === "declined";
-                  const isError = response.status === "error";
+                  <div
+                    className={`rounded-2xl border p-4 sm:p-5 ${
+                      isDeclined
+                        ? "border-rose-300/25 bg-rose-400/[0.06]"
+                        : isError
+                          ? "border-amber-300/30 bg-amber-400/[0.06]"
+                          : "border-white/10 bg-white/[0.04]"
+                    }`}
+                  >
+                    <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold">
+                      {isDeclined ? (
+                        <span className="inline-flex items-center gap-1.5 text-rose-200">
+                          <ShieldAlert className="h-3.5 w-3.5" />
+                          {response.declinedReason === "scope_firewall"
+                            ? "Outside what I can help with"
+                            : "Passed to the front desk"}
+                        </span>
+                      ) : isError ? (
+                        <span className="inline-flex items-center gap-1.5 text-amber-200">
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                          Something went wrong
+                        </span>
+                      ) : response.isClarification ? (
+                        <span className="inline-flex items-center gap-1.5 text-indigo-200">
+                          <HelpCircle className="h-3.5 w-3.5" />
+                          Need a little more detail
+                        </span>
+                      ) : response.isGreeting ? (
+                        <span className="text-indigo-200">Concierge</span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-indigo-200">
+                          <BookOpen className="h-3.5 w-3.5" />
+                          From the hotel guides
+                        </span>
+                      )}
+                    </p>
 
-                  return (
-                    <motion.div
-                      key={turn.id}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.35, ease: "easeOut" }}
-                      className="space-y-4"
-                    >
-                      {/* User Bubble */}
-                      <div className="flex justify-end">
-                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#6366f1] px-5 py-3 text-sm font-medium text-white shadow-md shadow-[#6366f1]/20">
-                          {turn.query}
-                        </div>
+                    {isError ? (
+                      <p className="text-sm leading-relaxed text-amber-100">
+                        {response.errorMessage}
+                      </p>
+                    ) : (
+                      <p className="text-[0.9375rem] leading-relaxed whitespace-pre-wrap text-slate-100">
+                        {formatConciergeDisplayText(response.answer)}
+                      </p>
+                    )}
+
+                    {isAnswer && response.normalizedQuery && (
+                      <p className="mt-2 text-xs text-slate-400">
+                        Read as &ldquo;{response.normalizedQuery}&rdquo;
+                      </p>
+                    )}
+
+                    {isDeclined && (
+                      <div className="mt-3 flex items-center gap-2 rounded-xl bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-100">
+                        <PhoneCall className="h-4 w-4 shrink-0" />
+                        <span>
+                          Dial 0 from your room phone to reach the front desk.
+                        </span>
                       </div>
+                    )}
 
-                      {/* Concierge Response Card */}
-                      <div
-                        className={`glass-soft rounded-2xl p-5 sm:p-6 ${
-                          isDeclined
-                            ? "border-rose-400/30"
-                            : isError
-                              ? "border-amber-400/35"
-                              : "border-white/10"
-                        }`}
-                      >
-                        {/* Badges & Latency */}
-                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            {isDeclined ? (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-rose-400/30 bg-rose-500/15 px-3 py-1 text-[11px] font-semibold tracking-tight text-rose-300">
-                                <ShieldAlert className="h-3 w-3" />
-                                {response.declinedReason === "scope_firewall"
-                                  ? "GUARDRAIL · SCOPE BLOCKED"
-                                  : "DECLINED · FRONT DESK HANDOFF"}
-                              </span>
-                            ) : isError ? (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[11px] font-semibold tracking-tight text-amber-300">
-                                <AlertTriangle className="h-3 w-3" />
-                                NOTICE
-                              </span>
-                            ) : response.isClarification ? (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-[#6366f1]/40 bg-[#6366f1]/20 px-3 py-1 text-[11px] font-semibold tracking-tight text-indigo-200">
-                                <Sparkles className="h-3 w-3" />
-                                CONCIERGE · CLARIFY
-                              </span>
-                            ) : response.isGreeting ? (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-[#6366f1]/40 bg-[#6366f1]/20 px-3 py-1 text-[11px] font-semibold tracking-tight text-indigo-200">
-                                <Sparkles className="h-3 w-3" />
-                                {response.intentType === "capabilities"
-                                  ? "CONCIERGE · CAPABILITIES"
-                                  : "CONCIERGE · GREETING"}
-                              </span>
-                            ) : (
-                              <span className="font-brand inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold tracking-tight text-emerald-300">
-                                <ShieldCheck className="h-3 w-3" />
-                                GROUNDED · RAG ({response.promptVersion})
-                              </span>
-                            )}
-
-                            {!isDeclined &&
-                              !isError &&
-                              !response.isGreeting &&
-                              !response.isClarification &&
-                              response.normalizedQuery && (
-                                <span className="font-brand rounded-full border border-indigo-400/30 bg-[#6366f1]/15 px-2.5 py-1 text-[11px] font-medium text-indigo-200">
-                                  Normalized → “{response.normalizedQuery}”
+                    {isAnswer && response.sources?.length > 0 && (
+                      <details className="mt-3 rounded-xl border border-white/10 px-3.5 py-2">
+                        <summary className="cursor-pointer text-xs font-semibold text-slate-300 marker:text-slate-500">
+                          Where this came from ({response.sources.length} {response.sources.length === 1 ? "passage" : "passages"})
+                        </summary>
+                        <ol className="mt-2 space-y-1.5">
+                          {response.sources.map((s) => (
+                            <li
+                              key={s.id}
+                              className="flex items-baseline justify-between gap-3 text-xs text-slate-400"
+                            >
+                              <span className="min-w-0">
+                                <span className="text-slate-200">{s.section}</span>
+                                <span className="block truncate text-slate-500">
+                                  {s.file}
                                 </span>
-                              )}
-
-                            {response.declinedReason === "relevance_gate" && (
-                              <span className="font-brand rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300">
-                                Gate: {response.maxScore.toFixed(3)} &lt;{" "}
-                                {response.threshold.toFixed(2)}
                               </span>
-                            )}
-                          </div>
-
-                          <div className="font-brand flex items-center gap-2 text-[11px] text-slate-400">
-                            <span>Retrieval {response.retrievalMs}ms</span>
-                            {response.generationMs > 0 && (
-                              <span>· LLM {response.generationMs}ms</span>
-                            )}
-                            <span className="rounded-md bg-white/10 px-2 py-0.5 font-semibold text-white">
-                              {response.latencyMs} ms
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Response Text */}
-                        {isError ? (
-                          <p className="text-sm leading-relaxed text-amber-200">
-                            {response.errorMessage}
-                          </p>
-                        ) : (
-                          <p className="text-base leading-relaxed whitespace-pre-wrap text-slate-100">
-                            {formatConciergeDisplayText(response.answer)}
-                          </p>
-                        )}
-
-                        {/* Retrieved chunks, so anyone can check the answer against its sources */}
-                        {!isDeclined &&
-                          !isError &&
-                          !response.isGreeting &&
-                          !response.isClarification &&
-                          response.sources?.length > 0 && (
-                            <details className="group mt-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
-                              <summary className="font-brand cursor-pointer text-[11px] font-semibold tracking-wide text-slate-300 marker:text-slate-500">
-                                Sources &amp; similarity scores ({response.sources.length})
-                              </summary>
-                              <ol className="mt-2 space-y-1.5">
-                                {response.sources.map((s) => (
-                                  <li
-                                    key={s.id}
-                                    className="flex items-baseline justify-between gap-3 text-xs text-slate-400"
-                                  >
-                                    <span className="min-w-0">
-                                      <span className="text-slate-200">{s.file}</span>
-                                      {" › "}
-                                      {s.section}
-                                    </span>
-                                    <span className="font-brand shrink-0 tabular-nums text-slate-300">
-                                      {s.score.toFixed(3)}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ol>
-                            </details>
-                          )}
-
-                        {/* Dial 0 Front Desk Indicator */}
-                        {isDeclined && (
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-3">
-                            <div className="flex items-center gap-2.5">
-                              <PhoneCall className="h-4 w-4 text-rose-300" />
-                              <span className="font-brand text-xs font-semibold tracking-wide text-white uppercase">
-                                Dial 0 · Front Desk
+                              <span
+                                className="shrink-0 tabular-nums text-slate-300"
+                                title="Cosine similarity to your question"
+                              >
+                                {s.score.toFixed(3)}
                               </span>
-                            </div>
-                            <span className="text-xs text-slate-300">
-                              {response.declinedReason === "scope_firewall"
-                                ? "Off-topic / prompt-injection task blocked by Scope Firewall"
-                                : response.declinedReason === "relevance_gate"
-                                  ? "Blocked prior to LLM synthesis — zero hallucination guarantee"
-                                  : "Strict context boundary enforced"}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  );
-                })}
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
 
-                {/* Active Loading State */}
-                {loading && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="glass-soft rounded-2xl p-6"
-                  >
-                    <div className="mb-3 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-[#6366f1]" />
-                      <span className="font-brand text-xs font-medium text-indigo-200">
-                        Consulting Aurelia Grand dossiers
-                        <span className="typing-cursor" aria-hidden="true" />
-                      </span>
-                    </div>
-                    <div className="space-y-2.5">
-                      <div className="shimmer-dark h-3 w-3/4 rounded-full" />
-                      <div className="shimmer-dark h-3 w-11/12 rounded-full" />
-                      <div className="shimmer-dark h-3 w-1/2 rounded-full" />
-                    </div>
-                  </motion.div>
-                )}
+                    {/* Muted technical detail for the evaluators; guests can ignore it */}
+                    <p className="mt-3 text-[11px] text-slate-500 tabular-nums">
+                      {response.declinedReason === "relevance_gate"
+                        ? `Best match ${response.maxScore.toFixed(3)}, below the ${response.threshold.toFixed(2)} gate, so no answer was generated. `
+                        : response.declinedReason === "scope_firewall"
+                          ? "Stopped by the scope check before search. "
+                          : `Best match ${response.maxScore.toFixed(3)}. `}
+                      {response.latencyMs} ms
+                      {isAnswer && `, prompt ${PROMPT_VERSIONS[response.promptVersion]?.label ?? response.promptVersion}`}
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            })}
 
-                {failedRequest && !loading && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="glass-soft rounded-2xl border-amber-400/35 p-5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div className="flex items-start gap-3">
-                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
-                          <AlertTriangle className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <p className="font-brand text-xs font-semibold tracking-wide text-amber-200 uppercase">
-                            Temporary Connection Notice
-                          </p>
-                          <p className="mt-1 text-sm leading-relaxed text-slate-200">
-                            {failedRequest.message}
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => submitQuery(failedRequest.query, false)}
-                        className="font-brand inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#6366f1] px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-[#4f46e5]"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Retry
-                      </button>
-                    </div>
-                    <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-xs text-slate-300">
-                      <PhoneCall className="h-3.5 w-3.5 text-indigo-300" />
-                      <span className="font-brand font-semibold text-white uppercase">
-                        Dial 0 · Front Desk
-                      </span>
-                      <span>for immediate 24/7 live assistance.</span>
-                    </div>
-                  </motion.div>
-                )}
+            {loading && (
+              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5" role="status">
+                <p className="text-xs font-semibold text-indigo-200">
+                  Checking the hotel guides
+                  <span className="typing-cursor" aria-hidden="true" />
+                </p>
+                <div className="mt-3 space-y-2.5">
+                  <div className="shimmer-dark h-3 w-3/4 rounded-full" />
+                  <div className="shimmer-dark h-3 w-11/12 rounded-full" />
+                  <div className="shimmer-dark h-3 w-1/2 rounded-full" />
+                </div>
               </div>
+            )}
 
-              {/* Input Bar (Enter to send, Shift+Enter for new line, 500-char limit) */}
-              <form
-                onSubmit={handleSubmit}
-                className="mt-6 border-t border-white/10 pt-5"
-              >
-                <div className="flex items-end gap-3">
-                  <textarea
-                    rows={1}
-                    maxLength={500}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder="Ask about check-out, dining hours, spa, pets, airport shuttle, or say hello..."
-                    className="max-h-28 min-h-[48px] w-full resize-none rounded-2xl border border-white/15 bg-[#0f172a]/85 px-5 py-3 text-sm leading-relaxed text-white placeholder-slate-400 outline-none transition-all focus:border-[#6366f1] focus:ring-2 focus:ring-[#6366f1]/50"
-                    disabled={loading}
-                  />
-                  <button
-                    type="submit"
-                    disabled={loading || !input.trim()}
-                    className="font-brand inline-flex h-[48px] shrink-0 items-center gap-2 rounded-full bg-[#6366f1] px-6 text-xs font-semibold text-white shadow-md shadow-[#6366f1]/25 transition-all duration-200 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <span>{loading ? "Thinking" : "Send"}</span>
-                    <Send className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <div className="font-brand mt-2 flex items-center justify-between px-2 text-[11px] text-slate-400">
-                  <span>Enter to send · Shift+Enter for new line</span>
-                  <span
-                    className={
-                      input.length >= 460 ? "text-amber-300" : "text-slate-400"
-                    }
-                  >
-                    {input.length} / 500
-                  </span>
-                </div>
-              </form>
-            </div>
+            {failedRequest && !loading && (
+              <div className="rounded-2xl border border-amber-300/30 bg-amber-400/[0.06] p-4 sm:p-5">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-100">
+                  <AlertTriangle className="h-4 w-4" />
+                  Couldn&apos;t reach the concierge
+                </p>
+                <p className="mt-1 text-sm text-slate-200">{failedRequest.message}</p>
+                <button
+                  type="button"
+                  onClick={() => submitQuery(failedRequest.query, false)}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#C9A45C] px-4 py-2 text-sm font-semibold text-[#0E2A24] transition-colors hover:bg-[#B48F48]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Try again
+                </button>
+              </div>
+            )}
           </div>
-        </FadeInUp>
+
+          <form onSubmit={handleSubmit} className="mt-5 border-t border-white/10 pt-4">
+            <label htmlFor="concierge-input" className="sr-only">
+              Your question
+            </label>
+            <div className="flex items-end gap-2.5">
+              <textarea
+                id="concierge-input"
+                rows={1}
+                maxLength={500}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type your question…"
+                className="max-h-28 min-h-[48px] w-full resize-none rounded-2xl border border-white/15 bg-[#0E2A24]/80 px-4 py-3 text-[0.9375rem] text-white placeholder-slate-500 outline-none transition-colors focus:border-[#C9A45C]"
+                disabled={loading}
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-[#C9A45C] px-5 text-sm font-semibold text-[#0E2A24] transition-colors hover:bg-[#B48F48] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span className="hidden sm:inline">{loading ? "Asking" : "Ask"}</span>
+                <Send className="h-4 w-4" />
+                <span className="sr-only sm:hidden">Ask</span>
+              </button>
+            </div>
+            <div className="mt-2 flex items-center justify-between px-1 text-[11px] text-slate-500">
+              <span className="hidden sm:inline">Enter to send, Shift+Enter for a new line</span>
+              <span className={`ml-auto ${input.length >= 460 ? "text-amber-300" : ""}`}>
+                {input.length}/500
+              </span>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   );

@@ -141,7 +141,7 @@ export default function EvaluationSuite({
   return (
     <section
       id="evaluation"
-      className="relative scroll-mt-24 overflow-hidden bg-[#0f172a] py-20 text-white sm:py-28"
+      className="relative scroll-mt-24 overflow-hidden bg-[#0E2A24] py-20 text-white sm:py-28"
     >
       {/* Subtle 1px Architectural Grid + Ambient Glow */}
       <div className="grid-overlay-dark pointer-events-none absolute inset-0 z-0" />
@@ -154,11 +154,8 @@ export default function EvaluationSuite({
         {/* Header & Benchmark Trigger */}
         <FadeInUp className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
-            <span className="eyebrow-display text-indigo-400">
-              Automated QA & Error Analysis Suite
-            </span>
-            <h2 className="font-editorial mt-3 text-4xl font-semibold text-white sm:text-5xl">
-              30-Query Evaluation Suite
+            <h2 className="font-editorial text-4xl font-semibold text-white sm:text-5xl">
+              Test results: 30 questions
             </h2>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
               Labelled benchmark across Direct Fact (15), Two-Part (5),
@@ -176,7 +173,7 @@ export default function EvaluationSuite({
             type="button"
             onClick={runBenchmark}
             disabled={running}
-            className="font-brand inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#6366f1] px-8 py-4 text-xs font-semibold tracking-wide text-white uppercase shadow-lg shadow-[#6366f1]/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#4f46e5] focus:ring-2 focus:ring-[#6366f1] focus:ring-offset-2 focus:ring-offset-[#0f172a] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="font-brand inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#C9A45C] px-8 py-4 text-xs font-semibold text-[#0E2A24] shadow-lg shadow-[#C9A45C]/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#B48F48] focus:ring-2 focus:ring-[#C9A45C] focus:ring-offset-2 focus:ring-offset-[#0E2A24] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           >
             {running ? (
               <>
@@ -196,7 +193,7 @@ export default function EvaluationSuite({
         <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {kpiCards.map((kpi, idx) => (
             <FadeInUp key={kpi.label} delay={idx * 0.08}>
-              <div className="glass-strong h-full rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#6366f1]/45">
+              <div className="glass-strong h-full rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#C9A45C]/45">
                 <span className="eyebrow-display text-slate-400">
                   {kpi.label}
                 </span>
@@ -248,7 +245,7 @@ export default function EvaluationSuite({
                 onClick={() => setActiveFilter(tab.id)}
                 className={`font-brand rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
                   activeFilter === tab.id
-                    ? "border-[#6366f1] bg-[#6366f1] text-white shadow-sm shadow-[#6366f1]/30"
+                    ? "border-[#C9A45C] bg-[#C9A45C] text-[#0E2A24] shadow-sm shadow-[#C9A45C]/30"
                     : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white"
                 }`}
               >
@@ -287,7 +284,7 @@ export default function EvaluationSuite({
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-white/10 bg-[#0f172a]/70">
+                  <tr className="border-b border-white/10 bg-[#0E2A24]/70">
                     <th className="eyebrow-display px-3 py-4 sm:px-5 text-slate-400">
                       ID
                     </th>
@@ -349,7 +346,7 @@ export default function EvaluationSuite({
                                 —
                               </td>
                               <td className="px-3 py-4 sm:px-4">
-                                <span className="font-brand text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                                <span className="font-brand text-[11px] font-semibold text-slate-400">
                                   Ready
                                 </span>
                               </td>
@@ -372,10 +369,10 @@ export default function EvaluationSuite({
                               </td>
                             </tr>
                             {isOpen && (
-                              <tr className="bg-[#0f172a]/70">
+                              <tr className="bg-[#0E2A24]/70">
                                 <td colSpan={6} className="px-6 py-4">
                                   <p className="text-xs leading-relaxed text-slate-300">
-                                    <strong className="font-brand text-indigo-300 uppercase">
+                                    <strong className="font-brand text-indigo-300">
                                       Expected Reference:
                                     </strong>{" "}
                                     {q.referenceAnswer}
@@ -468,7 +465,7 @@ export default function EvaluationSuite({
 
                           <AnimatePresence initial={false}>
                             {isOpen && (
-                              <tr className="bg-[#0f172a]/75">
+                              <tr className="bg-[#0E2A24]/75">
                                 <td colSpan={6} className="px-6 py-5">
                                   <motion.div
                                     initial={{ opacity: 0, y: -4 }}
@@ -483,7 +480,7 @@ export default function EvaluationSuite({
                                           Pipeline Output ({res.actualStatus})
                                         </span>
                                         {res.actualStatus === "declined" && (
-                                          <span className="font-brand inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-rose-300 uppercase">
+                                          <span className="font-brand inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-rose-300">
                                             <ShieldAlert className="h-3 w-3" />
                                             Handoff
                                           </span>
